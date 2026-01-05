@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useQueueStore } from '@/hooks/use-queue-store';
@@ -23,7 +24,7 @@ import { Label } from './ui/label';
 
 export default function Dashboard() {
   const { state, callNext, recall, markAsServed, resetQueue, setCounter } = useQueueStore();
-
+  
   const speak = (text: string) => {
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(text);
@@ -34,8 +35,8 @@ export default function Dashboard() {
     }
   };
 
-  const handleCallNext = () => {
-    const ticket = callNext();
+  const handleCallNext = async () => {
+    const ticket = await callNext();
     if (ticket && state) {
       speak(`Nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di loket ${state.counter}`);
     }

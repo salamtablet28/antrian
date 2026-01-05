@@ -2,20 +2,32 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
-import { Ticket, LayoutDashboard, MonitorPlay } from 'lucide-react';
+import { Ticket, LayoutDashboard, MonitorPlay, LogIn, LogOut } from 'lucide-react';
+import { useAuth } from '@/firebase';
+import { getAuth, signOut } from 'firebase/auth';
 
 const navLinks = [
-  { href: '/', label: 'Get Ticket', icon: Ticket },
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/display', label: 'Display', icon: MonitorPlay },
+  { href: '/', label: 'Get Ticket', icon: Ticket, public: true },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, public: false },
+  { href: '/display', label: 'Display', icon: MonitorPlay, public: true },
 ];
 
 export default function Header() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, loading } = useAuth();
+
+  const handleLogout = async () => {
+    const auth = getAuth();
+    await signOut(auth);
+    router.push('/login');
+  };
+
+  const visibleLinks = navLinks.filter(link => link.public || user);
 
   return (
     <>
@@ -25,8 +37,8 @@ export default function Header() {
             <Ticket className="h-6 w-6 text-primary" />
             <span className="font-bold font-headline text-lg">QueueCaller</span>
           </Link>
-          <nav className="flex items-center space-x-2 lg:space-x-4">
-            {navLinks.map((link) => (
+          <nav className="flex items-center space-x-2 lg:space-x-4 flex-grow">
+            {visibleLinks.map((link) => (
               <Button
                 key={link.href}
                 variant="ghost"
@@ -45,6 +57,23 @@ export default function Header() {
               </Button>
             ))}
           </nav>
+           <div className="flex items-center gap-2">
+            {!loading && (
+              user ? (
+                <Button variant="outline" onClick={handleLogout}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Logout
+                </Button>
+              ) : (
+                <Button asChild>
+                  <Link href="/login">
+                    <LogIn className="mr-2 h-4 w-4" />
+                    Login
+                  </Link>
+                </Button>
+              )
+            )}
+          </div>
         </div>
       </header>
       <Separator />
