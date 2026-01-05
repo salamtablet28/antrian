@@ -18,9 +18,11 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Label } from './ui/label';
 
 export default function Dashboard() {
-  const { state, callNext, recall, markAsServed, resetQueue } = useQueueStore();
+  const { state, callNext, recall, markAsServed, resetQueue, setCounter } = useQueueStore();
 
   const speak = (text: string) => {
     if ('speechSynthesis' in window) {
@@ -43,6 +45,13 @@ export default function Dashboard() {
     const ticket = recall();
     if (ticket && state) {
       speak(`Panggilan ulang untuk nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di loket ${state.counter}`);
+    }
+  };
+
+  const handleCounterChange = (value: string) => {
+    const counterNumber = parseInt(value, 10);
+    if (!isNaN(counterNumber)) {
+      setCounter(counterNumber);
     }
   };
 
@@ -124,6 +133,20 @@ export default function Dashboard() {
             <CardDescription>Kelola alur antrian.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
+             <div className="space-y-2">
+              <Label htmlFor="counter-select">Pilih Loket</Label>
+              <Select value={String(state.counter)} onValueChange={handleCounterChange}>
+                <SelectTrigger id="counter-select">
+                  <SelectValue placeholder="Pilih Loket" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">Loket 1</SelectItem>
+                  <SelectItem value="2">Loket 2</SelectItem>
+                  <SelectItem value="3">Loket 3</SelectItem>
+                  <SelectItem value="4">Loket 4</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <Button size="lg" onClick={handleCallNext} style={{backgroundColor: 'var(--accent)', color: 'var(--accent-foreground)'}} className="hover:opacity-90">
               <Megaphone className="mr-2 h-5 w-5" />
               Panggil Berikutnya

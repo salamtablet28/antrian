@@ -75,8 +75,8 @@ export function useQueueStore() {
     if (!state) return null;
     if (state.waiting.length === 0) {
       toast({
-        title: 'Queue is empty',
-        description: 'There are no customers waiting.',
+        title: 'Antrian kosong',
+        description: 'Tidak ada pelanggan yang menunggu.',
       });
       return null;
     }
@@ -95,8 +95,8 @@ export function useQueueStore() {
   const recall = useCallback((): Ticket | null => {
     if (!state || !state.serving) {
       toast({
-        title: 'Nothing to recall',
-        description: 'No customer is currently being served.',
+        title: 'Tidak ada yang bisa dipanggil ulang',
+        description: 'Tidak ada pelanggan yang sedang dilayani saat ini.',
       });
       return null;
     }
@@ -106,8 +106,8 @@ export function useQueueStore() {
   const markAsServed = useCallback(() => {
     if (!state || !state.serving) {
        toast({
-        title: 'Nothing to mark as served',
-        description: 'No customer is currently being served.',
+        title: 'Tidak ada yang bisa ditandai selesai',
+        description: 'Tidak ada pelanggan yang sedang dilayani saat ini.',
       });
       return;
     };
@@ -116,7 +116,7 @@ export function useQueueStore() {
       serving: null,
     });
     toast({
-      title: `Ticket ${state.serving.id} served`,
+      title: `Tiket ${state.serving.id} selesai dilayani`,
       variant: 'default',
     });
   }, [state, setAndStoreState, toast]);
@@ -124,11 +124,19 @@ export function useQueueStore() {
   const resetQueue = useCallback(() => {
     setAndStoreState(getInitialState());
     toast({
-      title: 'Queue Reset',
-      description: 'The queue has been cleared.',
+      title: 'Antrian Direset',
+      description: 'Antrian telah dikosongkan.',
       variant: 'destructive',
     });
   }, [setAndStoreState, toast]);
 
-  return { state, takeTicket, callNext, recall, markAsServed, resetQueue };
+  const setCounter = useCallback((counter: number) => {
+    if (!state) return;
+    setAndStoreState({
+      ...state,
+      counter,
+    });
+  }, [state, setAndStoreState]);
+
+  return { state, takeTicket, callNext, recall, markAsServed, resetQueue, setCounter };
 }
