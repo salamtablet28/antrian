@@ -3,14 +3,11 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { signInWithEmailAndPassword } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { FirebaseError } from 'firebase/app';
-import { useAuthContext } from '@/firebase/provider';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -18,31 +15,23 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
-  const auth = useAuthContext();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
+    // Dummy login logic
+    if (email.startsWith('loket') && password === 'password') {
+      localStorage.setItem('user', JSON.stringify({ email }));
       toast({ title: 'Login berhasil!' });
       router.push('/dashboard');
-    } catch (error) {
-      console.error(error);
-      let description = 'Terjadi kesalahan saat login.';
-      if (error instanceof FirebaseError) {
-        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-          description = 'Email atau password yang Anda masukkan salah.';
-        }
-      }
+    } else {
       toast({
         variant: 'destructive',
         title: 'Login Gagal',
-        description,
+        description: 'Email atau password yang Anda masukkan salah.',
       });
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   };
 
   return (

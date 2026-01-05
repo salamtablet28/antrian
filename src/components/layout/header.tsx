@@ -7,8 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 import { Ticket, LayoutDashboard, MonitorPlay, LogIn, LogOut } from 'lucide-react';
-import { useAuth } from '@/firebase';
-import { getAuth, signOut } from 'firebase/auth';
+import { useEffect, useState } from 'react';
 
 const navLinks = [
   { href: '/', label: 'Get Ticket', icon: Ticket, public: true },
@@ -19,11 +18,23 @@ const navLinks = [
 export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const [user, setUser] = useState<object | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    const userStr = localStorage.getItem('user');
+    if (userStr) {
+      setUser(JSON.parse(userStr));
+    } else {
+      setUser(null);
+    }
+    setLoading(false);
+  }, [pathname]);
 
   const handleLogout = async () => {
-    const auth = getAuth();
-    await signOut(auth);
+    localStorage.removeItem('user');
+    setUser(null);
     router.push('/login');
   };
 
@@ -65,12 +76,14 @@ export default function Header() {
                   Logout
                 </Button>
               ) : (
-                <Button asChild>
-                  <Link href="/login">
-                    <LogIn className="mr-2 h-4 w-4" />
-                    Login
-                  </Link>
-                </Button>
+                 pathname !== '/login' && (
+                    <Button asChild>
+                      <Link href="/login">
+                        <LogIn className="mr-2 h-4 w-4" />
+                        Login
+                      </Link>
+                    </Button>
+                  )
               )
             )}
           </div>
