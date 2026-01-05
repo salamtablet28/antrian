@@ -25,7 +25,7 @@ export default function Dashboard() {
   const speak = (text: string) => {
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-US';
+      utterance.lang = 'id-ID';
       window.speechSynthesis.speak(utterance);
     } else {
       console.log('Text-to-speech not supported in this browser.');
@@ -35,14 +35,14 @@ export default function Dashboard() {
   const handleCallNext = () => {
     const ticket = callNext();
     if (ticket && state) {
-      speak(`Now serving ticket, ${ticket.id.replace(/-/g, ' ')}, at counter ${state.counter}`);
+      speak(`Nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di loket ${state.counter}`);
     }
   };
 
   const handleRecall = () => {
     const ticket = recall();
     if (ticket && state) {
-      speak(`Calling again for ticket, ${ticket.id.replace(/-/g, ' ')}, at counter ${state.counter}`);
+      speak(`Panggilan ulang untuk nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di loket ${state.counter}`);
     }
   };
 
@@ -60,8 +60,8 @@ export default function Dashboard() {
       <div className="md:col-span-2 flex flex-col gap-6">
         <Card className="shadow-md">
           <CardHeader>
-            <CardTitle className="text-2xl">Now Serving</CardTitle>
-            <CardDescription>The current ticket being attended to.</CardDescription>
+            <CardTitle className="text-2xl">Sedang Dilayani</CardTitle>
+            <CardDescription>Nomor antrian yang sedang dilayani.</CardDescription>
           </CardHeader>
           <CardContent className="text-center">
             <p className="text-8xl font-bold text-primary h-28 flex items-center justify-center">
@@ -71,7 +71,7 @@ export default function Dashboard() {
           <CardFooter className="justify-center">
              <Button onClick={handleRecall} disabled={!state.serving} variant="outline">
               <RefreshCw className="mr-2 h-4 w-4" />
-              Recall Number
+              Panggil Ulang
             </Button>
           </CardFooter>
         </Card>
@@ -79,8 +79,8 @@ export default function Dashboard() {
         <Card className="shadow-md">
           <CardHeader className="flex-row items-center justify-between">
             <div className="space-y-1.5">
-              <CardTitle>Waiting Queue</CardTitle>
-              <CardDescription>There are {state.waiting.length} people waiting.</CardDescription>
+              <CardTitle>Antrian Menunggu</CardTitle>
+              <CardDescription>Ada {state.waiting.length} orang dalam antrian.</CardDescription>
             </div>
             <Users className="h-8 w-8 text-muted-foreground" />
           </CardHeader>
@@ -90,8 +90,8 @@ export default function Dashboard() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>#</TableHead>
-                    <TableHead>Ticket Number</TableHead>
-                    <TableHead>Time</TableHead>
+                    <TableHead>Nomor Tiket</TableHead>
+                    <TableHead>Waktu</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -106,7 +106,7 @@ export default function Dashboard() {
                   ) : (
                     <TableRow>
                       <TableCell colSpan={3} className="text-center h-24">
-                        The waiting queue is empty.
+                        Antrian masih kosong.
                       </TableCell>
                     </TableRow>
                   )}
@@ -120,36 +120,36 @@ export default function Dashboard() {
       <div className="md:col-span-1">
         <Card className="sticky top-20 shadow-md">
           <CardHeader>
-            <CardTitle>Controls</CardTitle>
-            <CardDescription>Manage the queue flow.</CardDescription>
+            <CardTitle>Kontrol</CardTitle>
+            <CardDescription>Kelola alur antrian.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <Button size="lg" onClick={handleCallNext} style={{backgroundColor: 'var(--accent)', color: 'var(--accent-foreground)'}} className="hover:opacity-90">
               <Megaphone className="mr-2 h-5 w-5" />
-              Call Next Ticket
+              Panggil Berikutnya
             </Button>
             <Button size="lg" variant="secondary" onClick={markAsServed} disabled={!state.serving}>
               <Check className="mr-2 h-5 w-5" />
-              Mark as Served
+              Tandai Selesai
             </Button>
           </CardContent>
           <CardFooter>
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" className="w-full">
-                  <RotateCcw className="mr-2 h-4 w-4" /> Reset Queue
+                  <RotateCcw className="mr-2 h-4 w-4" /> Reset Antrian
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogTitle>Apakah Anda benar-benar yakin?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone. This will permanently reset the entire queue, including waiting, serving, and served tickets.
+                    Tindakan ini tidak bisa dibatalkan. Ini akan mereset seluruh antrian secara permanen, termasuk tiket yang menunggu, sedang dilayani, dan sudah dilayani.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={resetQueue}>Continue</AlertDialogAction>
+                  <AlertDialogCancel>Batal</AlertDialogCancel>
+                  <AlertDialogAction onClick={resetQueue}>Lanjutkan</AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
