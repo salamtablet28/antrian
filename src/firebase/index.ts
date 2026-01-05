@@ -18,18 +18,16 @@ const firebaseConfig = {
 };
 
 let firebaseApp: FirebaseApp;
-let auth: Auth;
-let firestore: Firestore;
+if (!getApps().length) {
+  firebaseApp = initializeApp(firebaseConfig);
+} else {
+  firebaseApp = getApp();
+}
+
+const auth: Auth = getAuth(firebaseApp);
+const firestore: Firestore = getFirestore(firebaseApp);
 
 function initializeFirebase() {
-  if (!getApps().length) {
-    firebaseApp = initializeApp(firebaseConfig);
-  } else {
-    firebaseApp = getApp();
-  }
-  auth = getAuth(firebaseApp);
-  firestore = getFirestore(firebaseApp);
-  
   return { firebaseApp, auth, firestore };
 }
 
