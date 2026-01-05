@@ -5,7 +5,7 @@ import { useQueueStore } from '@/hooks/use-queue-store';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Megaphone, RefreshCw, Check, Users, RotateCcw } from 'lucide-react';
+import { Megaphone, RefreshCw, Check, Users, RotateCcw, Printer } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Skeleton } from './ui/skeleton';
 import {
@@ -156,6 +156,27 @@ export default function Dashboard() {
               <Check className="mr-2 h-5 w-5" />
               Tandai Selesai
             </Button>
+            <Card>
+                <CardHeader className="flex-row items-center gap-4 space-y-0 pb-2">
+                    <Printer className="h-6 w-6 text-muted-foreground" />
+                    <CardTitle className='text-lg'>Pengaturan Printer</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-2">
+                        <Label htmlFor="printer-select">Pilih Printer</Label>
+                        <Select>
+                            <SelectTrigger id="printer-select">
+                                <SelectValue placeholder="Pilih printer..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="default">Printer Default</SelectItem>
+                                <SelectItem value="thermal-80mm">Thermal 80mm</SelectItem>
+                                <SelectItem value="dot-matrix">Dot Matrix</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </CardContent>
+            </Card>
           </CardContent>
           <CardFooter>
             <AlertDialog>
