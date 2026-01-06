@@ -14,10 +14,12 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Link from 'next/link';
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 import Autoplay from "embla-carousel-autoplay"
+import type { Ad } from '@/lib/types';
 
 
 const CORPORATE_LOGO_KEY = 'corporateLogo';
 const SPONSOR_LOGO_KEY = 'sponsorLogo';
+const ADS_STORAGE_KEY = 'carouselAds';
 
 export default function Display() {
   const { state } = useQueueStore();
@@ -26,46 +28,37 @@ export default function Display() {
 
   const [corporateLogoUrl, setCorporateLogoUrl] = useState('');
   const [sponsorLogoUrl, setSponsorLogoUrl] = useState('');
-  const [adImages, setAdImages] = useState(PlaceHolderImages.filter(p => p.id.startsWith('ad-')));
+  const [adImages, setAdImages] = useState<Ad[]>([]);
 
   const plugin = useRef(
     Autoplay({ delay: 5000, stopOnInteraction: true })
   )
 
   useEffect(() => {
-    const defaultAds = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
-    const loadedAds = defaultAds.map(defaultAd => {
-      const savedAd = localStorage.getItem(defaultAd.id);
-      return savedAd ? { ...defaultAd, imageUrl: savedAd } : defaultAd;
-    });
-    setAdImages(loadedAds);
-
-    const savedCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
-    const savedSponsorLogo = localStorage.getItem(SPONSOR_LOGO_KEY);
-
-    const defaultCorporate = PlaceHolderImages.find(p => p.id === 'corporate-logo')?.imageUrl || '';
-    const defaultSponsor = PlaceHolderImages.find(p => p.id === 'unmaha-logo')?.imageUrl || '';
-
-    setCorporateLogoUrl(savedCorporateLogo || defaultCorporate);
-    setSponsorLogoUrl(savedSponsorLogo || defaultSponsor);
-    
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === CORPORATE_LOGO_KEY) {
-        setCorporateLogoUrl(e.newValue || defaultCorporate);
+        setCorporateLogoUrl(e.newValue || PlaceHolderImages.find(p => p.id === 'corporate-logo')?.imageUrl || '');
       }
       if (e.key === SPONSOR_LOGO_KEY) {
-        setSponsorLogoUrl(e.newValue || defaultSponsor);
+        setSponsorLogoUrl(e.newValue || PlaceHolderImages.find(p => p.id === 'unmaha-logo')?.imageUrl || '');
       }
-      if (e.key?.startsWith('ad-')) {
-          const updatedAds = adImages.map(ad => {
-              if (ad.id === e.key) {
-                  return { ...ad, imageUrl: e.newValue || PlaceHolderImages.find(p => p.id === e.key)!.imageUrl };
-              }
-              return ad;
-          });
-          setAdImages(updatedAds);
+      if (e.key === ADS_STORAGE_KEY) {
+        setAdImages(e.newValue ? JSON.parse(e.newValue) : PlaceHolderImages.filter(p => p.id.startsWith('ad-')));
       }
     };
+    
+    // Initial load
+    const savedCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
+    const savedSponsorLogo = localStorage.getItem(SPONSOR_LOGO_KEY);
+    const savedAdsRaw = localStorage.getItem(ADS_STORAGE_KEY);
+
+    setCorporateLogoUrl(savedCorporateLogo || PlaceHolderImages.find(p => p.id === 'corporate-logo')?.imageUrl || '');
+    setSponsorLogoUrl(savedSponsorLogo || PlaceHolderImages.find(p => p.id === 'unmaha-logo')?.imageUrl || '');
+    if (savedAdsRaw) {
+      setAdImages(JSON.parse(savedAdsRaw));
+    } else {
+      setAdImages(PlaceHolderImages.filter(p => p.id.startsWith('ad-')));
+    }
 
     window.addEventListener('storage', handleStorageChange);
 
@@ -188,35 +181,37 @@ export default function Display() {
             </CardContent>
         </Card>
 
-        <Card className="shadow-xl">
-          <Carousel 
-              plugins={[plugin.current]}
-              className="w-full"
-              onMouseEnter={plugin.current.stop}
-              onMouseLeave={plugin.current.reset}
-          >
-            <CarouselContent>
-              {adImages.map((ad, index) => (
-                <CarouselItem key={index}>
-                  <div className="p-1">
-                    <Card className="overflow-hidden">
-                      <CardContent className="flex aspect-video items-center justify-center p-0">
-                        <Image 
-                          src={ad.imageUrl}
-                          alt={ad.description}
-                          width={600}
-                          height={400}
-                          className="w-full h-full object-cover"
-                          data-ai-hint={ad.imageHint}
-                        />
-                      </CardContent>
-                    </Card>
-                  </div>
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-          </Carousel>
-        </Card>
+        {adImages.length > 0 && (
+          <Card className="shadow-xl">
+            <Carousel 
+                plugins={[plugin.current]}
+                className="w-full"
+                onMouseEnter={plugin.current.stop}
+                onMouseLeave={plugin.current.reset}
+            >
+              <CarouselContent>
+                {adImages.map((ad, index) => (
+                  <CarouselItem key={index}>
+                    <div className="p-1">
+                      <Card className="overflow-hidden">
+                        <CardContent className="flex aspect-video items-center justify-center p-0">
+                          <Image 
+                            src={ad.imageUrl}
+                            alt={ad.description}
+                            width={600}
+                            height={400}
+                            className="w-full h-full object-cover"
+                            data-ai-hint={ad.imageHint}
+                          />
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+            </Carousel>
+          </Card>
+        )}
         
         <div className="w-full flex justify-center items-center py-2 shrink-0 mt-auto">
           <div className="flex flex-col items-center gap-2">

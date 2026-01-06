@@ -14,3 +14,10 @@ export interface QueueState {
   prefix: 'A' | 'B' | 'C';
   counter: number;
 }
+
+export interface Ad {
+  id: string;
+  imageUrl: string;
+  description: string;
+  imageHint?: string;
+}
