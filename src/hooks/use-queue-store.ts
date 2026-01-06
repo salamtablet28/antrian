@@ -1,19 +1,40 @@
 
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import type { QueueState, Ticket } from '@/lib/types';
+import type { QueueState, Ticket, Counter } from '@/lib/types';
 import { useToast } from './use-toast';
 
 const QUEUE_STORAGE_KEY = 'queueState';
+const COUNTERS_STORAGE_KEY = 'countersList';
 
-const getInitialState = (): QueueState => ({
-  waiting: [],
-  serving: null,
-  served: [],
-  lastNumber: 0,
-  prefix: 'A',
-  counter: 1,
-});
+
+const defaultCounters: Counter[] = [
+    { id: 1, name: 'Loket 1' },
+    { id: 2, name: 'Loket 2' },
+    { id: 3, name: 'Loket 3' },
+    { id: 4, name: 'Loket 4' },
+];
+
+
+const getInitialState = (): QueueState => {
+  let counters = defaultCounters;
+  if (typeof window !== 'undefined') {
+    const savedCounters = localStorage.getItem(COUNTERS_STORAGE_KEY);
+    if (savedCounters) {
+      counters = JSON.parse(savedCounters);
+    }
+  }
+
+  return {
+    waiting: [],
+    serving: null,
+    served: [],
+    lastNumber: 0,
+    prefix: 'A',
+    counter: counters[0]?.id || 1,
+    counters: counters,
+  };
+};
 
 export function useQueueStore() {
   const [state, setState] = useState<QueueState | null>(null);
@@ -22,11 +43,50 @@ export function useQueueStore() {
   useEffect(() => {
     try {
       const storedState = localStorage.getItem(QUEUE_STORAGE_KEY);
+      const storedCounters = localStorage.getItem(COUNTERS_STORAGE_KEY);
+      
+      let initialState = getInitialState();
+
       if (storedState) {
-        setState(JSON.parse(storedState));
+        const parsedState = JSON.parse(storedState);
+        // Ensure counters are up-to-date from their own storage
+        if(storedCounters) {
+            parsedState.counters = JSON.parse(storedCounters);
+            // check if the currently selected counter still exists
+            if (!parsedState.counters.some((c: Counter) => c.id === parsedState.counter)) {
+                parsedState.counter = parsedState.counters[0]?.id || 1;
+            }
+        }
+        setState(parsedState);
       } else {
-        setState(getInitialState());
+        if(storedCounters) {
+            initialState.counters = JSON.parse(storedCounters);
+            initialState.counter = initialState.counters[0]?.id || 1;
+        }
+        setState(initialState);
       }
+
+      const handleStorageChange = (e: StorageEvent) => {
+        if (e.key === COUNTERS_STORAGE_KEY && e.newValue) {
+           setState(prevState => {
+            if (!prevState) return null;
+            const newCounters: Counter[] = JSON.parse(e.newValue || '[]');
+            const counterExists = newCounters.some(c => c.id === prevState.counter);
+            return {
+                ...prevState,
+                counters: newCounters,
+                counter: counterExists ? prevState.counter : (newCounters[0]?.id || 1)
+            }
+           });
+        }
+      };
+
+      window.addEventListener('storage', handleStorageChange);
+      return () => {
+        window.removeEventListener('storage', handleStorageChange);
+      };
+
+
     } catch (error) {
       console.error('Could not load state from localStorage', error);
       setState(getInitialState());
@@ -36,7 +96,10 @@ export function useQueueStore() {
   const updateState = (newState: QueueState) => {
     setState(newState);
     try {
-      localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(newState));
+      // We store counters separately to avoid them being overwritten by queue resets.
+      const { counters, ...queueData } = newState;
+      localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(queueData));
+      localStorage.setItem(COUNTERS_STORAGE_KEY, JSON.stringify(counters));
     } catch (error) {
       console.error('Could not save state to localStorage', error);
     }
@@ -69,15 +132,16 @@ export function useQueueStore() {
       return null;
     }
 
-    // Move current serving to served if it exists
     const newServed = state.serving ? [...state.served, { ...state.serving, serviceEndTime: Date.now() }] : state.served;
 
     const [nextTicket, ...remainingWaiting] = state.waiting;
     
+    const currentCounterName = state.counters.find(c => c.id === state.counter)?.name || state.counter;
+
     const ticketToServe: Ticket = {
       ...nextTicket,
       serviceStartTime: Date.now(),
-      servedByCounter: state.counter,
+      servedByCounter: currentCounterName,
     };
 
     const newState: QueueState = {
@@ -99,7 +163,8 @@ export function useQueueStore() {
       });
       return null;
     }
-    return state.serving;
+    const currentCounterName = state.counters.find(c => c.id === state.counter)?.name || state.counter;
+    return {...state.serving, servedByCounter: currentCounterName};
   }, [state, toast]);
 
   const markAsServed = useCallback(async () => {
@@ -131,18 +196,24 @@ export function useQueueStore() {
   }, [state, toast]);
 
   const resetQueue = useCallback(async () => {
-    const initialState = getInitialState();
-    updateState(initialState);
+    if(!state) return;
+    // We preserve the counters and the selected counter on reset.
+    const newState = {
+        ...getInitialState(),
+        counters: state.counters,
+        counter: state.counter,
+    };
+    updateState(newState);
     toast({
       title: 'Antrian Direset',
-      description: 'Antrian telah dikosongkan.',
+      description: 'Antrian telah dikosongkan (daftar loket tidak berubah).',
       variant: 'destructive',
     });
-  }, [toast]);
+  }, [state, toast]);
 
-  const setCounter = useCallback(async (counter: number) => {
+  const setCounter = useCallback(async (counterId: number | string) => {
     if (!state) return;
-    const newState = { ...state, counter };
+    const newState = { ...state, counter: counterId };
     updateState(newState);
   }, [state]);
 

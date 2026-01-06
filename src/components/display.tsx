@@ -105,8 +105,20 @@ export default function Display() {
       </div>
     );
   }
-
+  
   const lastServed = [...state.served].reverse().slice(0, 4);
+
+  const getCounterName = (ticketId: string | undefined) => {
+    if (!ticketId) return '----';
+    const servedTicket = state.served.find(t => t.id === ticketId);
+    return servedTicket?.servedByCounter || '----';
+  }
+
+  const getServingCounterName = () => {
+    if(!state.serving) return '';
+    return state.serving.servedByCounter || '';
+  }
+
 
   return (
     <div className="relative w-full h-full flex flex-row gap-4 text-center p-4 fullscreen:p-4 bg-background">
@@ -138,11 +150,11 @@ export default function Display() {
                 />
             )}
             <CardHeader>
-            <CardTitle className="text-4xl md:text-6xl text-muted-foreground font-headline">
-                Now Serving
+            <CardTitle className="text-4xl md:text-5xl text-muted-foreground font-headline">
+                Nomor Antrian
             </CardTitle>
             </CardHeader>
-            <CardContent className="relative w-full flex-grow flex items-center justify-center overflow-hidden">
+            <CardContent className="relative w-full flex-grow flex flex-col items-center justify-center overflow-hidden">
             <AnimatePresence mode="popLayout">
                 <motion.div
                 key={state.serving?.id || 'none'}
@@ -155,6 +167,18 @@ export default function Display() {
                 {state.serving ? state.serving.id : '----'}
                 </motion.div>
             </AnimatePresence>
+            <AnimatePresence mode="popLayout">
+               <motion.div
+                key={`${state.serving?.id}-counter` || 'none-counter'}
+                initial={{ y: 100, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -100, opacity: 0 }}
+                transition={{ duration: 0.5, type: 'spring', delay: 0.1 }}
+                className="text-4xl md:text-5xl font-semibold text-foreground mt-4"
+                >
+                 {getServingCounterName()}
+                </motion.div>
+            </AnimatePresence>
             </CardContent>
         </Card>
       </div>
@@ -164,17 +188,20 @@ export default function Display() {
         <Card className="col-span-1 shadow-xl flex flex-col">
             <CardHeader>
             <CardTitle className="text-2xl md:text-3xl text-muted-foreground font-headline">
-                Last Called
+                Panggilan Terakhir
             </CardTitle>
             </CardHeader>
             <CardContent className="flex-grow flex flex-col justify-around gap-2 p-4 pt-0">
             {Array.from({ length: 4 }).map((_, index) => (
               <div
                 key={index}
-                className="p-2 bg-secondary rounded-lg flex-1 flex items-center justify-center"
+                className="p-2 bg-secondary rounded-lg flex-1 flex items-center justify-between px-4"
               >
                 <p className="text-3xl md:text-4xl font-semibold text-secondary-foreground">
                   {lastServed[index]?.id || '----'}
+                </p>
+                <p className="text-xl md:text-2xl font-medium text-muted-foreground">
+                  {getCounterName(lastServed[index]?.id)}
                 </p>
               </div>
             ))}

@@ -38,21 +38,23 @@ export default function Dashboard() {
   const handleCallNext = async () => {
     const ticket = await callNext();
     if (ticket && state) {
-      speak(`Nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di loket ${state.counter}`);
+      const counterName = state.counters.find(c => c.id === state.counter)?.name || state.counter;
+      speak(`Nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di ${counterName}`);
     }
   };
 
   const handleRecall = () => {
     const ticket = recall();
     if (ticket && state) {
-      speak(`Panggilan ulang untuk nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di loket ${state.counter}`);
+      const counterName = state.counters.find(c => c.id === state.counter)?.name || state.counter;
+      speak(`Panggilan ulang untuk nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di ${counterName}`);
     }
   };
 
   const handleCounterChange = (value: string) => {
-    const counterNumber = parseInt(value, 10);
-    if (!isNaN(counterNumber)) {
-      setCounter(counterNumber);
+    const counterId = parseInt(value, 10);
+    if (!isNaN(counterId)) {
+      setCounter(counterId);
     }
   };
 
@@ -71,7 +73,9 @@ export default function Dashboard() {
         <Card className="shadow-md">
           <CardHeader>
             <CardTitle className="text-2xl">Sedang Dilayani</CardTitle>
-            <CardDescription>Nomor antrian yang sedang dilayani.</CardDescription>
+            <CardDescription>
+                Nomor antrian yang sedang dilayani di <b>{state.counters.find(c => c.id === state.counter)?.name || `Loket ${state.counter}`}</b>
+            </CardDescription>
           </CardHeader>
           <CardContent className="text-center">
             <p className="text-8xl font-bold text-primary h-28 flex items-center justify-center">
@@ -141,14 +145,14 @@ export default function Dashboard() {
                   <SelectValue placeholder="Pilih Loket" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="1">Loket 1</SelectItem>
-                  <SelectItem value="2">Loket 2</SelectItem>
-                  <SelectItem value="3">Loket 3</SelectItem>
-                  <SelectItem value="4">Loket 4</SelectItem>
+                  {state.counters.map(counter => (
+                    <SelectItem key={counter.id} value={String(counter.id)}>{counter.name}</SelectItem>
+                  ))}
+                  {state.counters.length === 0 && <div className="p-4 text-center text-sm text-muted-foreground">Tidak ada loket tersedia.</div>}
                 </SelectContent>
               </Select>
             </div>
-            <Button size="lg" onClick={handleCallNext} style={{backgroundColor: 'var(--accent)', color: 'var(--accent-foreground)'}} className="hover:opacity-90">
+            <Button size="lg" onClick={handleCallNext} style={{backgroundColor: 'var(--accent)', color: 'var(--accent-foreground)'}} className="hover:opacity-90" disabled={state.counters.length === 0}>
               <Megaphone className="mr-2 h-5 w-5" />
               Panggil Berikutnya
             </Button>
@@ -168,7 +172,7 @@ export default function Dashboard() {
                 <AlertDialogHeader>
                   <AlertDialogTitle>Apakah Anda benar-benar yakin?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Tindakan ini tidak bisa dibatalkan. Ini akan mereset seluruh antrian secara permanen, termasuk tiket yang menunggu, sedang dilayani, dan sudah dilayani.
+                    Tindakan ini tidak bisa dibatalkan. Ini akan mereset seluruh antrian secara permanen, namun tidak akan menghapus daftar loket Anda.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>

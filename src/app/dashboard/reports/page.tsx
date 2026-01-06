@@ -29,6 +29,7 @@ export default function ReportsPage() {
   }, {} as Record<string | number, { count: number; totalDuration: number, durations: number[] }>);
 
   const formatDuration = (ms: number) => {
+    if (ms < 0) return '0 detik';
     return formatDistanceStrict(0, ms, { unit: 'second', locale: id });
   };
   
@@ -99,7 +100,7 @@ export default function ReportsPage() {
                    const avgDuration = stats.count > 0 ? stats.totalDuration / stats.count : 0;
                   return (
                     <TableRow key={counter}>
-                      <TableCell className="font-medium">Loket {counter}</TableCell>
+                      <TableCell className="font-medium">{counter}</TableCell>
                       <TableCell className="text-right">{stats.count}</TableCell>
                       <TableCell className="text-right">{formatDuration(avgDuration)}</TableCell>
                     </TableRow>

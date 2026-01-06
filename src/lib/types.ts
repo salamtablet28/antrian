@@ -3,7 +3,12 @@ export interface Ticket {
   timestamp: number; // Waktu tiket diambil
   serviceStartTime?: number; // Waktu mulai dilayani
   serviceEndTime?: number; // Waktu selesai dilayani
-  servedByCounter?: number; // Loket yang melayani
+  servedByCounter?: number | string; // Loket yang melayani
+}
+
+export interface Counter {
+  id: number;
+  name: string;
 }
 
 export interface QueueState {
@@ -12,7 +17,8 @@ export interface QueueState {
   served: Ticket[];
   lastNumber: number;
   prefix: 'A' | 'B' | 'C';
-  counter: number;
+  counter: number | string;
+  counters: Counter[];
 }
 
 export interface Ad {
