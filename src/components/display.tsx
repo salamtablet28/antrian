@@ -137,6 +137,9 @@ export default function Display() {
                 data-ai-hint={unmahaLogo.imageHint}
             />
             )}
+            <span className="text-sm font-semibold" style={{ color: 'hsl(var(--destructive))' }}>
+              Universitas Mahakarya Asia
+            </span>
         </div>
       </div>
     </div>
