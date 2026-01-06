@@ -15,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="h-full">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -24,9 +24,9 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="font-body antialiased min-h-screen flex flex-col fullscreen:bg-background">
+      <body className="font-body antialiased min-h-screen flex flex-col fullscreen:bg-background h-full">
         <Header />
-        <main className="flex-grow container mx-auto p-4 md:p-8 fullscreen:p-0 fullscreen:container-none fullscreen:mx-0 print-hide">
+        <main className="flex-grow container mx-auto p-4 md:p-8 fullscreen:p-0 fullscreen:max-w-full fullscreen:mx-0 print-hide flex flex-col">
           {children}
         </main>
         <Toaster />

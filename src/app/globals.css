@@ -134,4 +134,12 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  html:fullscreen, body:fullscreen {
+    @apply h-full w-full;
+  }
+  
+  main:fullscreen {
+      @apply h-full w-full p-0 m-0;
+  }
 }

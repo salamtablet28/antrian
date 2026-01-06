@@ -99,7 +99,7 @@ export default function Display() {
   const lastServed = [...state.served].reverse().slice(0, 4);
 
   return (
-    <div className="relative w-full h-full flex flex-col gap-4 text-center">
+    <div className="relative w-full h-full flex flex-col gap-4 text-center p-4 fullscreen:p-4 bg-background">
        {isDisplayPage && !isFullscreen && (
         <div className="absolute top-4 right-4 z-50">
           <Button onClick={handleFullscreenToggle} variant="ghost" size="icon">
@@ -196,7 +196,7 @@ export default function Display() {
         </Carousel>
       </Card>
       
-      <div className="w-full flex justify-center items-center px-4 pb-4 fullscreen:absolute fullscreen:bottom-0 fullscreen:left-0 fullscreen:right-0">
+      <div className="w-full flex justify-center items-center py-2 shrink-0">
         <div className="flex flex-col items-center gap-2">
             <span className="text-sm text-muted-foreground">Supported by:</span>
             {sponsorLogoUrl && (
