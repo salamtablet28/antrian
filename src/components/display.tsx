@@ -72,7 +72,17 @@ export default function Display() {
           </Button>
         </div>
       )}
-      <Card className="flex-1 flex flex-col justify-center items-center bg-card shadow-xl">
+      <Card className="relative flex-1 flex flex-col justify-center items-center bg-card shadow-xl overflow-hidden">
+        {corporateLogo && (
+            <Image
+                src={corporateLogo.imageUrl}
+                alt={corporateLogo.description}
+                width={150}
+                height={40}
+                className="object-contain absolute top-4 left-4"
+                data-ai-hint={corporateLogo.imageHint}
+            />
+        )}
         <CardHeader>
           <CardTitle className="text-4xl md:text-6xl text-muted-foreground font-headline">
             Now Serving
@@ -114,17 +124,7 @@ export default function Display() {
           </div>
         </CardContent>
       </Card>
-      <div className="w-full flex justify-between items-center px-4 pb-4 fullscreen:absolute fullscreen:bottom-0 fullscreen:left-0 fullscreen:right-0">
-        {corporateLogo && (
-          <Image
-            src={corporateLogo.imageUrl}
-            alt={corporateLogo.description}
-            width={200}
-            height={50}
-            className="object-contain"
-            data-ai-hint={corporateLogo.imageHint}
-          />
-        )}
+      <div className="w-full flex justify-end items-center px-4 pb-4 fullscreen:absolute fullscreen:bottom-0 fullscreen:left-0 fullscreen:right-0">
         <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground">Supported by:</span>
             {unmahaLogo && (
