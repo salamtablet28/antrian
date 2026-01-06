@@ -23,9 +23,9 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="font-body antialiased min-h-screen flex flex-col">
+      <body className="font-body antialiased min-h-screen flex flex-col fullscreen:bg-background">
         <Header />
-        <main className="flex-grow container mx-auto p-4 md:p-8">
+        <main className="flex-grow container mx-auto p-4 md:p-8 fullscreen:p-0 fullscreen:container-none fullscreen:mx-0">
           {children}
         </main>
         <Toaster />

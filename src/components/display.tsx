@@ -4,9 +4,41 @@ import { useQueueStore } from '@/hooks/use-queue-store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from './ui/skeleton';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { Maximize, Minimize } from 'lucide-react';
+import { Button } from './ui/button';
+import { usePathname } from 'next/navigation';
 
 export default function Display() {
   const { state } = useQueueStore();
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const pathname = usePathname();
+
+  const handleFullscreenToggle = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+      setIsFullscreen(true);
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+        setIsFullscreen(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, []);
+
+  const isDisplayPage = pathname === '/display';
 
   if (!state) {
     return (
@@ -20,7 +52,14 @@ export default function Display() {
   const lastServed = [...state.served].reverse().slice(0, 4);
 
   return (
-    <div className="w-full h-full flex flex-col gap-8 text-center">
+    <div className="relative w-full h-full flex flex-col gap-8 text-center">
+       {isDisplayPage && (
+        <div className="absolute top-4 right-4 z-50">
+          <Button onClick={handleFullscreenToggle} variant="ghost" size="icon">
+            {isFullscreen ? <Minimize className="h-6 w-6" /> : <Maximize className="h-6 w-6" />}
+          </Button>
+        </div>
+      )}
       <Card className="flex-1 flex flex-col justify-center items-center bg-card shadow-xl">
         <CardHeader>
           <CardTitle className="text-4xl md:text-6xl text-muted-foreground font-headline">
