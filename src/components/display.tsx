@@ -31,7 +31,7 @@ export default function Display() {
   const [adImages, setAdImages] = useState<Ad[]>([]);
 
   const plugin = useRef(
-    Autoplay({ delay: 5000, stopOnInteraction: true })
+    Autoplay({ delay: 5000, stopOnInteraction: false })
   )
 
   useEffect(() => {
@@ -96,11 +96,12 @@ export default function Display() {
 
   if (!state) {
     return (
-      <div className="w-full h-[80vh] flex flex-row gap-8 p-4">
-        <Skeleton className="flex-1" />
+      <div className="w-full h-full flex flex-row gap-8 p-4">
+        <Skeleton className="w-2/3" />
         <div className="w-1/3 flex flex-col gap-4">
-            <Skeleton className="flex-1" />
-            <Skeleton className="flex-1" />
+          <Skeleton className="flex-1" />
+          <Skeleton className="flex-1" />
+          <Skeleton className="flex-1" />
         </div>
       </div>
     );
@@ -111,17 +112,19 @@ export default function Display() {
   const getCounterName = (ticketId: string | undefined) => {
     if (!ticketId) return '----';
     const servedTicket = state.served.find(t => t.id === ticketId);
-    return servedTicket?.servedByCounter || '----';
+    if (!servedTicket) return '----';
+    return state.counters.find(c => c.name === servedTicket.servedByCounter)?.name || servedTicket.servedByCounter || '----';
   }
 
   const getServingCounterName = () => {
     if(!state.serving) return '';
-    return state.serving.servedByCounter || '';
+    const counterName = state.serving.servedByCounter;
+    return state.counters.find(c => c.name === counterName)?.name || counterName || '';
   }
 
 
   return (
-    <div className="relative w-full h-full flex flex-row gap-4 text-center p-4 fullscreen:p-4 bg-background">
+    <div className="relative w-full h-full flex flex-col md:flex-row gap-4 text-center p-4 fullscreen:p-4 bg-background">
        {isDisplayPage && !isFullscreen && (
         <div className="absolute top-4 right-4 z-50">
           <Button onClick={handleFullscreenToggle} variant="ghost" size="icon">
@@ -138,9 +141,15 @@ export default function Display() {
       )}
       
       {/* Left Column */}
-      <div className="flex-grow flex flex-col">
+      <div className="w-full md:w-2/3 flex-grow flex flex-col">
         <Card className="relative flex-grow flex flex-col justify-center items-center bg-card shadow-xl overflow-hidden">
-            {corporateLogoUrl && (
+            <CardHeader>
+            <CardTitle className="text-4xl md:text-5xl text-muted-foreground font-headline">
+                Nomor Antrian
+            </CardTitle>
+            </CardHeader>
+            <CardContent className="relative w-full flex-grow flex flex-col items-center justify-center overflow-hidden">
+             {corporateLogoUrl && (
                 <Image
                     src={corporateLogoUrl}
                     alt="Corporate Logo"
@@ -149,12 +158,6 @@ export default function Display() {
                     className="object-contain absolute top-4 left-4"
                 />
             )}
-            <CardHeader>
-            <CardTitle className="text-4xl md:text-5xl text-muted-foreground font-headline">
-                Nomor Antrian
-            </CardTitle>
-            </CardHeader>
-            <CardContent className="relative w-full flex-grow flex flex-col items-center justify-center overflow-hidden">
             <AnimatePresence mode="popLayout">
                 <motion.div
                 key={state.serving?.id || 'none'}
@@ -162,7 +165,7 @@ export default function Display() {
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -100, opacity: 0 }}
                 transition={{ duration: 0.5, type: 'spring' }}
-                className="text-8xl md:text-9xl font-bold text-primary tracking-wider"
+                className="text-8xl md:text-9xl lg:text-[12rem] font-bold text-primary tracking-wider"
                 >
                 {state.serving ? state.serving.id : '----'}
                 </motion.div>
@@ -174,7 +177,7 @@ export default function Display() {
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -100, opacity: 0 }}
                 transition={{ duration: 0.5, type: 'spring', delay: 0.1 }}
-                className="text-4xl md:text-5xl font-semibold text-foreground mt-4"
+                className="text-4xl md:text-5xl lg:text-6xl font-semibold text-foreground mt-4"
                 >
                  {getServingCounterName()}
                 </motion.div>
@@ -184,7 +187,7 @@ export default function Display() {
       </div>
 
       {/* Right Column */}
-      <div className="w-1/3 flex flex-col gap-4">
+      <div className="w-full md:w-1/3 flex flex-col gap-4">
         <Card className="col-span-1 shadow-xl flex flex-col">
             <CardHeader>
             <CardTitle className="text-2xl md:text-3xl text-muted-foreground font-headline">
@@ -211,6 +214,7 @@ export default function Display() {
         {adImages.length > 0 && (
           <Card className="shadow-xl">
             <Carousel 
+                opts={{ loop: true }}
                 plugins={[plugin.current]}
                 className="w-full"
                 onMouseEnter={plugin.current.stop}
@@ -218,7 +222,7 @@ export default function Display() {
             >
               <CarouselContent>
                 {adImages.map((ad, index) => (
-                  <CarouselItem key={index}>
+                  <CarouselItem key={ad.id}>
                     <div className="p-1">
                       <Card className="overflow-hidden">
                         <CardContent className="flex aspect-video items-center justify-center p-0">
@@ -226,7 +230,7 @@ export default function Display() {
                             src={ad.imageUrl}
                             alt={ad.description}
                             width={600}
-                            height={400}
+                            height={338}
                             className="w-full h-full object-cover"
                             data-ai-hint={ad.imageHint}
                           />
@@ -252,6 +256,9 @@ export default function Display() {
                   className="object-contain"
               />
               )}
+              <p className='font-bold' style={{ color: 'hsl(var(--destructive))' }}>
+                  Universitas Mahakarya Asia
+              </p>
               <Link href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold hover:underline" style={{ color: 'hsl(var(--destructive))' }}>
                 www.unmaha.ac.id
               </Link>
