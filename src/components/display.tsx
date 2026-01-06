@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useQueueStore } from '@/hooks/use-queue-store';
@@ -12,13 +13,42 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Link from 'next/link';
 
+const CORPORATE_LOGO_KEY = 'corporateLogo';
+const SPONSOR_LOGO_KEY = 'sponsorLogo';
+
 export default function Display() {
   const { state } = useQueueStore();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const pathname = usePathname();
 
-  const corporateLogo = PlaceHolderImages.find(p => p.id === 'corporate-logo');
-  const unmahaLogo = PlaceHolderImages.find(p => p.id === 'unmaha-logo');
+  const [corporateLogoUrl, setCorporateLogoUrl] = useState('');
+  const [sponsorLogoUrl, setSponsorLogoUrl] = useState('');
+
+  useEffect(() => {
+    const savedCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
+    const savedSponsorLogo = localStorage.getItem(SPONSOR_LOGO_KEY);
+
+    const defaultCorporate = PlaceHolderImages.find(p => p.id === 'corporate-logo')?.imageUrl || '';
+    const defaultSponsor = PlaceHolderImages.find(p => p.id === 'unmaha-logo')?.imageUrl || '';
+
+    setCorporateLogoUrl(savedCorporateLogo || defaultCorporate);
+    setSponsorLogoUrl(savedSponsorLogo || defaultSponsor);
+    
+    const handleStorageChange = () => {
+      const newCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
+      const newSponsorLogo = localStorage.getItem(SPONSOR_LOGO_KEY);
+      setCorporateLogoUrl(newCorporateLogo || defaultCorporate);
+      setSponsorLogoUrl(newSponsorLogo || defaultSponsor);
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+        window.removeEventListener('storage', handleStorageChange);
+    };
+
+  }, []);
+
 
   const handleFullscreenToggle = () => {
     if (!document.fullscreenElement) {
@@ -74,14 +104,13 @@ export default function Display() {
         </div>
       )}
       <Card className="relative flex-1 flex flex-col justify-center items-center bg-card shadow-xl overflow-hidden">
-        {corporateLogo && (
+        {corporateLogoUrl && (
             <Image
-                src={corporateLogo.imageUrl}
-                alt={corporateLogo.description}
+                src={corporateLogoUrl}
+                alt="Corporate Logo"
                 width={150}
                 height={40}
                 className="object-contain absolute top-4 left-4"
-                data-ai-hint={corporateLogo.imageHint}
             />
         )}
         <CardHeader>
@@ -128,14 +157,13 @@ export default function Display() {
       <div className="w-full flex justify-center items-center px-4 pb-4 fullscreen:absolute fullscreen:bottom-0 fullscreen:left-0 fullscreen:right-0">
         <div className="flex flex-col items-center gap-2">
             <span className="text-sm text-muted-foreground">Supported by:</span>
-            {unmahaLogo && (
+            {sponsorLogoUrl && (
             <Image
-                src={unmahaLogo.imageUrl}
-                alt={unmahaLogo.description}
+                src={sponsorLogoUrl}
+                alt="Sponsor Logo"
                 width={150}
                 height={50}
                 className="object-contain"
-                data-ai-hint={unmahaLogo.imageHint}
             />
             )}
             <Link href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold hover:underline" style={{ color: 'hsl(var(--destructive))' }}>
