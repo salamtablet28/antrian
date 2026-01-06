@@ -1,6 +1,9 @@
 export interface Ticket {
   id: string;
-  timestamp: number;
+  timestamp: number; // Waktu tiket diambil
+  serviceStartTime?: number; // Waktu mulai dilayani
+  serviceEndTime?: number; // Waktu selesai dilayani
+  servedByCounter?: number; // Loket yang melayani
 }
 
 export interface QueueState {

@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
-import { Ticket, LayoutDashboard, MonitorPlay, LogIn, LogOut, Settings } from 'lucide-react';
+import { Ticket, LayoutDashboard, MonitorPlay, LogIn, LogOut, Settings, BarChart3 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 const navLinks = [
@@ -14,6 +14,7 @@ const navLinks = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, public: false },
   { href: '/display', label: 'Display', icon: MonitorPlay, public: true },
   { href: '/dashboard/settings', label: 'Settings', icon: Settings, public: false },
+  { href: '/dashboard/reports', label: 'Reports', icon: BarChart3, public: false },
 ];
 
 export default function Header() {
@@ -57,27 +58,8 @@ export default function Header() {
     router.push('/login');
   };
 
-  const visibleLinks = navLinks.filter(link => {
-    if (link.public) return true;
-    if (user && pathname.startsWith('/dashboard') && link.href.startsWith('/dashboard')) return true;
-    if (user && !link.href.startsWith('/dashboard')) return true;
-    if (user && link.href === '/dashboard') return true;
-    return false;
-  }).filter(link => {
-     // Hide dashboard and settings from non-dashboard pages if logged in
-     if (user && !pathname.startsWith('/dashboard') && (link.href === '/dashboard' || link.href === '/dashboard/settings')) return false;
-     // Only show dashboard-related links on dashboard pages
-     if (pathname.startsWith('/dashboard')) {
-        return link.href.startsWith('/dashboard') || link.href === '/';
-     }
-     if (user) {
-         return link.public;
-     }
-     return link.public;
-  });
-
-   const mainLinks = navLinks.filter(l => l.href === '/' || l.href === '/display');
-   const dashboardLinks = navLinks.filter(l => l.href.startsWith('/dashboard'));
+   const mainLinks = navLinks.filter(l => l.public);
+   const dashboardLinks = navLinks.filter(l => !l.public && l.href.startsWith('/dashboard'));
 
 
   if (isFullscreen && pathname === '/display') {

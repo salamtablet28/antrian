@@ -69,18 +69,26 @@ export function useQueueStore() {
       return null;
     }
 
+    // Move current serving to served if it exists
+    const newServed = state.serving ? [...state.served, { ...state.serving, serviceEndTime: Date.now() }] : state.served;
+
     const [nextTicket, ...remainingWaiting] = state.waiting;
-    const newServed = state.serving ? [...state.served, state.serving] : state.served;
+    
+    const ticketToServe: Ticket = {
+      ...nextTicket,
+      serviceStartTime: Date.now(),
+      servedByCounter: state.counter,
+    };
 
     const newState: QueueState = {
       ...state,
       waiting: remainingWaiting,
-      serving: nextTicket,
+      serving: ticketToServe,
       served: newServed,
     };
 
     updateState(newState);
-    return nextTicket;
+    return ticketToServe;
   }, [state, toast]);
 
   const recall = useCallback((): Ticket | null => {
@@ -103,10 +111,16 @@ export function useQueueStore() {
       return;
     }
 
-    const servedTicketId = state.serving.id;
+    const servedTicket = { 
+      ...state.serving, 
+      serviceEndTime: Date.now(),
+    };
+    const servedTicketId = servedTicket.id;
+
     const newState: QueueState = {
       ...state,
       serving: null,
+      served: [...state.served, servedTicket],
     };
     
     updateState(newState);
