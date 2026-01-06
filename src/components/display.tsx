@@ -10,6 +10,7 @@ import { Button } from './ui/button';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import Link from 'next/link';
 
 export default function Display() {
   const { state } = useQueueStore();
@@ -124,8 +125,8 @@ export default function Display() {
           </div>
         </CardContent>
       </Card>
-      <div className="w-full flex justify-end items-center px-4 pb-4 fullscreen:absolute fullscreen:bottom-0 fullscreen:left-0 fullscreen:right-0">
-        <div className="flex items-center gap-2">
+      <div className="w-full flex justify-center items-center px-4 pb-4 fullscreen:absolute fullscreen:bottom-0 fullscreen:left-0 fullscreen:right-0">
+        <div className="flex flex-col items-center gap-2">
             <span className="text-sm text-muted-foreground">Supported by:</span>
             {unmahaLogo && (
             <Image
@@ -137,9 +138,9 @@ export default function Display() {
                 data-ai-hint={unmahaLogo.imageHint}
             />
             )}
-            <span className="text-sm font-semibold" style={{ color: 'hsl(var(--destructive))' }}>
-              Universitas Mahakarya Asia
-            </span>
+            <Link href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold hover:underline" style={{ color: 'hsl(var(--destructive))' }}>
+              www.unmaha.ac.id
+            </Link>
         </div>
       </div>
     </div>
