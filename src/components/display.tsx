@@ -26,15 +26,20 @@ export default function Display() {
 
   const [corporateLogoUrl, setCorporateLogoUrl] = useState('');
   const [sponsorLogoUrl, setSponsorLogoUrl] = useState('');
+  const [adImages, setAdImages] = useState(PlaceHolderImages.filter(p => p.id.startsWith('ad-')));
 
   const plugin = useRef(
     Autoplay({ delay: 5000, stopOnInteraction: true })
   )
 
-  const adImages = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
-
-
   useEffect(() => {
+    const defaultAds = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
+    const loadedAds = defaultAds.map(defaultAd => {
+      const savedAd = localStorage.getItem(defaultAd.id);
+      return savedAd ? { ...defaultAd, imageUrl: savedAd } : defaultAd;
+    });
+    setAdImages(loadedAds);
+
     const savedCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
     const savedSponsorLogo = localStorage.getItem(SPONSOR_LOGO_KEY);
 
@@ -44,11 +49,22 @@ export default function Display() {
     setCorporateLogoUrl(savedCorporateLogo || defaultCorporate);
     setSponsorLogoUrl(savedSponsorLogo || defaultSponsor);
     
-    const handleStorageChange = () => {
-      const newCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
-      const newSponsorLogo = localStorage.getItem(SPONSOR_LOGO_KEY);
-      setCorporateLogoUrl(newCorporateLogo || defaultCorporate);
-      setSponsorLogoUrl(newSponsorLogo || defaultSponsor);
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === CORPORATE_LOGO_KEY) {
+        setCorporateLogoUrl(e.newValue || defaultCorporate);
+      }
+      if (e.key === SPONSOR_LOGO_KEY) {
+        setSponsorLogoUrl(e.newValue || defaultSponsor);
+      }
+      if (e.key?.startsWith('ad-')) {
+          const updatedAds = adImages.map(ad => {
+              if (ad.id === e.key) {
+                  return { ...ad, imageUrl: e.newValue || PlaceHolderImages.find(p => p.id === e.key)!.imageUrl };
+              }
+              return ad;
+          });
+          setAdImages(updatedAds);
+      }
     };
 
     window.addEventListener('storage', handleStorageChange);
@@ -61,14 +77,13 @@ export default function Display() {
 
 
   const handleFullscreenToggle = () => {
+    const elem = document.documentElement;
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen();
-      setIsFullscreen(true);
+      elem.requestFullscreen().catch(err => {
+        alert(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+      });
     } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
-        setIsFullscreen(false);
-      }
+      document.exitFullscreen();
     }
   };
 
@@ -88,10 +103,12 @@ export default function Display() {
 
   if (!state) {
     return (
-      <div className="w-full h-[80vh] flex flex-col gap-8">
+      <div className="w-full h-[80vh] flex flex-row gap-8 p-4">
         <Skeleton className="flex-1" />
-        <Skeleton className="w-full h-32" />
-        <Skeleton className="w-full h-48" />
+        <div className="w-1/3 flex flex-col gap-4">
+            <Skeleton className="flex-1" />
+            <Skeleton className="flex-1" />
+        </div>
       </div>
     );
   }
@@ -103,7 +120,7 @@ export default function Display() {
        {isDisplayPage && !isFullscreen && (
         <div className="absolute top-4 right-4 z-50">
           <Button onClick={handleFullscreenToggle} variant="ghost" size="icon">
-            {isFullscreen ? <Minimize className="h-6 w-6" /> : <Maximize className="h-6 w-6" />}
+            <Maximize className="h-6 w-6" />
           </Button>
         </div>
       )}
