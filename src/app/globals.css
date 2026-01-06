@@ -11,40 +11,41 @@
 
 @media print {
   body > *:not(.printable-area) {
-    display: none;
+    display: none !important;
   }
-  .printable-area,
-  .printable-area * {
-    visibility: visible;
-  }
-  .printable-area {
+
+  /* Specific styles for printing the ticket */
+  body:has(.printable-area) .printable-area {
+    display: flex !important;
     position: absolute;
     left: 0;
     top: 0;
     width: 100%;
     height: 100%;
-    display: flex;
     justify-content: center;
     align-items: center;
   }
+
+  .printable-area,
+  .printable-area * {
+    visibility: visible !important;
+  }
   
   .print-hide {
-    display: none;
+    display: none !important;
   }
 
-  /* Keep report content visible for printing reports */
-  body > main > div[id="report-content"],
-  body > main > div[id="report-content"] * {
-      display: block;
-      visibility: visible;
-  }
-  
+  /* Specific styles for printing the report page */
   main:has(#report-content) {
       display: block !important;
       visibility: visible !important;
+      padding: 0 !important;
+      margin: 0 !important;
   }
 
-  #report-content {
+  body:has(#report-content) #report-content {
+    display: block !important;
+    visibility: visible !important;
     position: absolute;
     left: 0;
     top: 0;
@@ -52,14 +53,10 @@
     padding: 1rem;
     margin: 0;
   }
-
-  main {
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
-  header {
-    display: none;
+  
+  body:has(#report-content) header,
+  body:has(#report-content) .print-hide {
+      display: none !important;
   }
 }
 
