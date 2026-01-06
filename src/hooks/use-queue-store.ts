@@ -19,9 +19,15 @@ const defaultCounters: Counter[] = [
 const getInitialState = (): QueueState => {
   let counters = defaultCounters;
   if (typeof window !== 'undefined') {
-    const savedCounters = localStorage.getItem(COUNTERS_STORAGE_KEY);
-    if (savedCounters) {
-      counters = JSON.parse(savedCounters);
+    try {
+      const savedCounters = localStorage.getItem(COUNTERS_STORAGE_KEY);
+      if (savedCounters && savedCounters !== 'undefined') {
+        counters = JSON.parse(savedCounters);
+      }
+    } catch (e) {
+        console.error("Failed to parse counters from localStorage", e);
+        // Fallback to default counters if parsing fails
+        counters = defaultCounters;
     }
   }
 
@@ -50,32 +56,46 @@ export function useQueueStore() {
       if (storedState) {
         const parsedState = JSON.parse(storedState);
         // Ensure counters are up-to-date from their own storage
-        if(storedCounters) {
-            parsedState.counters = JSON.parse(storedCounters);
-            // check if the currently selected counter still exists
-            if (!parsedState.counters.some((c: Counter) => c.id === parsedState.counter)) {
-                parsedState.counter = parsedState.counters[0]?.id || 1;
+        if(storedCounters && storedCounters !== 'undefined') {
+            try {
+              parsedState.counters = JSON.parse(storedCounters);
+              // check if the currently selected counter still exists
+              if (!parsedState.counters.some((c: Counter) => c.id === parsedState.counter)) {
+                  parsedState.counter = parsedState.counters[0]?.id || 1;
+              }
+            } catch (e) {
+                console.error("Failed to parse counters from localStorage in initial load", e);
+                // Keep default counters from getInitialState
             }
         }
         setState(parsedState);
       } else {
-        if(storedCounters) {
-            initialState.counters = JSON.parse(storedCounters);
-            initialState.counter = initialState.counters[0]?.id || 1;
+        if(storedCounters && storedCounters !== 'undefined') {
+            try {
+              initialState.counters = JSON.parse(storedCounters);
+              initialState.counter = initialState.counters[0]?.id || 1;
+            } catch(e) {
+                 console.error("Failed to parse counters from localStorage for new state", e);
+            }
         }
         setState(initialState);
       }
 
       const handleStorageChange = (e: StorageEvent) => {
-        if (e.key === COUNTERS_STORAGE_KEY && e.newValue) {
+        if (e.key === COUNTERS_STORAGE_KEY && e.newValue && e.newValue !== 'undefined') {
            setState(prevState => {
             if (!prevState) return null;
-            const newCounters: Counter[] = JSON.parse(e.newValue || '[]');
-            const counterExists = newCounters.some(c => c.id === prevState.counter);
-            return {
-                ...prevState,
-                counters: newCounters,
-                counter: counterExists ? prevState.counter : (newCounters[0]?.id || 1)
+            try {
+                const newCounters: Counter[] = JSON.parse(e.newValue || '[]');
+                const counterExists = newCounters.some(c => c.id === prevState.counter);
+                return {
+                    ...prevState,
+                    counters: newCounters,
+                    counter: counterExists ? prevState.counter : (newCounters[0]?.id || 1)
+                }
+            } catch (err) {
+                console.error("Failed to parse new counters from storage event", err);
+                return prevState;
             }
            });
         }
