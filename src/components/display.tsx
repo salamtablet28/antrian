@@ -94,7 +94,7 @@ export default function Display() {
 
   const isDisplayPage = pathname === '/display';
 
-  if (!state) {
+  if (!state || !state.counters) {
     return (
       <div className="w-full h-full flex flex-row gap-8 p-4">
         <Skeleton className="w-2/3" />
