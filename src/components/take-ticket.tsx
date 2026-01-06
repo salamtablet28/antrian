@@ -1,18 +1,36 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useQueueStore } from '@/hooks/use-queue-store';
 import { Ticket, Printer, ChevronsRight } from 'lucide-react';
 import type { Ticket as TicketType } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
+import Image from 'next/image';
+import Link from 'next/link';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+
+const CORPORATE_LOGO_KEY = 'corporateLogo';
+const SPONSOR_LOGO_KEY = 'sponsorLogo';
+
 
 export default function TakeTicket() {
   const { state, takeTicket } = useQueueStore();
   const [generatedTicket, setGeneratedTicket] = useState<TicketType | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const [corporateLogoUrl, setCorporateLogoUrl] = useState('');
+  const [sponsorLogoUrl, setSponsorLogoUrl] = useState('');
+
+  useEffect(() => {
+    // Also load logos for the printable ticket
+    const savedCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
+    const savedSponsorLogo = localStorage.getItem(SPONSOR_LOGO_KEY);
+    setCorporateLogoUrl(savedCorporateLogo || PlaceHolderImages.find(p => p.id === 'corporate-logo')?.imageUrl || '');
+    setSponsorLogoUrl(savedSponsorLogo || PlaceHolderImages.find(p => p.id === 'unmaha-logo')?.imageUrl || '');
+  }, [generatedTicket]);
 
   const handleTakeTicket = async () => {
     setLoading(true);
@@ -71,18 +89,25 @@ export default function TakeTicket() {
       
       {generatedTicket && (
         <div className="printable-area">
-          <Card className="w-80 text-center border-4 border-dashed border-foreground">
-            <CardHeader>
-              <CardTitle className="text-2xl">QueueCaller</CardTitle>
+          <Card className="w-80 text-center border-4 border-dashed border-foreground flex flex-col h-auto">
+            <CardHeader className="items-center">
+              {corporateLogoUrl && <Image src={corporateLogoUrl} alt="Corporate Logo" width={120} height={50} className="object-contain mb-2"/>}
               <CardDescription>Nomor Antrian Anda</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex-grow">
               <p className="text-8xl font-bold">{generatedTicket.id}</p>
             </CardContent>
-            <CardFooter className="flex-col text-sm text-muted-foreground">
-              <p>Harap tunggu nomor Anda dipanggil.</p>
-              <p>Terima kasih atas kesabaran Anda.</p>
-              <p>{new Date(generatedTicket.timestamp).toLocaleString()}</p>
+            <CardFooter className="flex-col text-sm text-muted-foreground mt-auto">
+                <p className='mb-4'>Harap tunggu nomor Anda dipanggil.</p>
+                <p className="text-xs mb-1">Supported by:</p>
+                {sponsorLogoUrl && <Image src={sponsorLogoUrl} alt="Sponsor Logo" width={100} height={35} className="object-contain"/>}
+                <p className='font-bold' style={{ color: 'hsl(var(--destructive))' }}>
+                  Universitas Mahakarya Asia
+                </p>
+                <Link href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-xs font-semibold hover:underline" style={{ color: 'hsl(var(--destructive))' }}>
+                  www.unmaha.ac.id
+                </Link>
+                <p className="text-xs mt-2">{new Date(generatedTicket.timestamp).toLocaleString()}</p>
             </CardFooter>
           </Card>
         </div>
