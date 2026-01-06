@@ -5,13 +5,16 @@ import { useQueueStore } from '@/hooks/use-queue-store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from './ui/skeleton';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Maximize, Minimize } from 'lucide-react';
 import { Button } from './ui/button';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Link from 'next/link';
+import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
+import Autoplay from "embla-carousel-autoplay"
+
 
 const CORPORATE_LOGO_KEY = 'corporateLogo';
 const SPONSOR_LOGO_KEY = 'sponsorLogo';
@@ -23,6 +26,13 @@ export default function Display() {
 
   const [corporateLogoUrl, setCorporateLogoUrl] = useState('');
   const [sponsorLogoUrl, setSponsorLogoUrl] = useState('');
+
+  const plugin = useRef(
+    Autoplay({ delay: 5000, stopOnInteraction: true })
+  )
+
+  const adImages = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
+
 
   useEffect(() => {
     const savedCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
@@ -81,6 +91,7 @@ export default function Display() {
       <div className="w-full h-[80vh] flex flex-col gap-8">
         <Skeleton className="flex-1" />
         <Skeleton className="w-full h-32" />
+        <Skeleton className="w-full h-48" />
       </div>
     );
   }
@@ -88,7 +99,7 @@ export default function Display() {
   const lastServed = [...state.served].reverse().slice(0, 4);
 
   return (
-    <div className="relative w-full h-full flex flex-col gap-8 text-center">
+    <div className="relative w-full h-full flex flex-col gap-4 text-center">
        {isDisplayPage && !isFullscreen && (
         <div className="absolute top-4 right-4 z-50">
           <Button onClick={handleFullscreenToggle} variant="ghost" size="icon">
@@ -103,57 +114,88 @@ export default function Display() {
           </Button>
         </div>
       )}
-      <Card className="relative flex-1 flex flex-col justify-center items-center bg-card shadow-xl overflow-hidden">
-        {corporateLogoUrl && (
-            <Image
-                src={corporateLogoUrl}
-                alt="Corporate Logo"
-                width={150}
-                height={40}
-                className="object-contain absolute top-4 left-4"
-            />
-        )}
-        <CardHeader>
-          <CardTitle className="text-4xl md:text-6xl text-muted-foreground font-headline">
-            Now Serving
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="relative w-full h-48 flex items-center justify-center overflow-hidden">
-          <AnimatePresence mode="popLayout">
-            <motion.div
-              key={state.serving?.id || 'none'}
-              initial={{ y: 100, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -100, opacity: 0 }}
-              transition={{ duration: 0.5, type: 'spring' }}
-              className="text-8xl md:text-9xl font-bold text-primary tracking-wider"
-            >
-              {state.serving ? state.serving.id : '----'}
-            </motion.div>
-          </AnimatePresence>
-        </CardContent>
-      </Card>
-      <Card className="shadow-xl">
-        <CardHeader>
-          <CardTitle className="text-2xl md:text-3xl text-muted-foreground font-headline">
-            Last Called
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+      <div className="grid grid-cols-3 gap-4 flex-grow">
+        <Card className="relative col-span-2 flex flex-col justify-center items-center bg-card shadow-xl overflow-hidden">
+            {corporateLogoUrl && (
+                <Image
+                    src={corporateLogoUrl}
+                    alt="Corporate Logo"
+                    width={150}
+                    height={40}
+                    className="object-contain absolute top-4 left-4"
+                />
+            )}
+            <CardHeader>
+            <CardTitle className="text-4xl md:text-6xl text-muted-foreground font-headline">
+                Now Serving
+            </CardTitle>
+            </CardHeader>
+            <CardContent className="relative w-full h-48 flex items-center justify-center overflow-hidden">
+            <AnimatePresence mode="popLayout">
+                <motion.div
+                key={state.serving?.id || 'none'}
+                initial={{ y: 100, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -100, opacity: 0 }}
+                transition={{ duration: 0.5, type: 'spring' }}
+                className="text-8xl md:text-9xl font-bold text-primary tracking-wider"
+                >
+                {state.serving ? state.serving.id : '----'}
+                </motion.div>
+            </AnimatePresence>
+            </CardContent>
+        </Card>
+        <Card className="col-span-1 shadow-xl flex flex-col">
+            <CardHeader>
+            <CardTitle className="text-2xl md:text-3xl text-muted-foreground font-headline">
+                Last Called
+            </CardTitle>
+            </CardHeader>
+            <CardContent className="flex-grow flex flex-col justify-around gap-4">
             {Array.from({ length: 4 }).map((_, index) => (
               <div
                 key={index}
-                className="p-4 bg-secondary rounded-lg"
+                className="p-4 bg-secondary rounded-lg flex-1 flex items-center justify-center"
               >
                 <p className="text-3xl md:text-5xl font-semibold text-secondary-foreground">
                   {lastServed[index]?.id || '----'}
                 </p>
               </div>
             ))}
-          </div>
-        </CardContent>
+            </CardContent>
+        </Card>
+      </div>
+
+      <Card className="shadow-xl">
+        <Carousel 
+            plugins={[plugin.current]}
+            className="w-full"
+            onMouseEnter={plugin.current.stop}
+            onMouseLeave={plugin.current.reset}
+        >
+          <CarouselContent>
+             {adImages.map((ad, index) => (
+              <CarouselItem key={index}>
+                <div className="p-1">
+                  <Card className="overflow-hidden">
+                    <CardContent className="flex aspect-[4/1] items-center justify-center p-0">
+                       <Image 
+                        src={ad.imageUrl}
+                        alt={ad.description}
+                        width={1200}
+                        height={300}
+                        className="w-full h-full object-cover"
+                        data-ai-hint={ad.imageHint}
+                       />
+                    </CardContent>
+                  </Card>
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+        </Carousel>
       </Card>
+      
       <div className="w-full flex justify-center items-center px-4 pb-4 fullscreen:absolute fullscreen:bottom-0 fullscreen:left-0 fullscreen:right-0">
         <div className="flex flex-col items-center gap-2">
             <span className="text-sm text-muted-foreground">Supported by:</span>
