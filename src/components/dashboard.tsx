@@ -38,7 +38,7 @@ export default function Dashboard() {
   const handleCallNext = async () => {
     const ticket = await callNext();
     if (ticket && state) {
-      const counterName = state.counters.find(c => c.id === state.counter)?.name || state.counter;
+      const counterName = state.counters?.find(c => c.id === state.counter)?.name || state.counter;
       speak(`Nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di ${counterName}`);
     }
   };
@@ -46,7 +46,7 @@ export default function Dashboard() {
   const handleRecall = () => {
     const ticket = recall();
     if (ticket && state) {
-      const counterName = state.counters.find(c => c.id === state.counter)?.name || state.counter;
+      const counterName = state.counters?.find(c => c.id === state.counter)?.name || state.counter;
       speak(`Panggilan ulang untuk nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di ${counterName}`);
     }
   };
@@ -58,7 +58,7 @@ export default function Dashboard() {
     }
   };
 
-  if (!state) {
+  if (!state || !state.counters) {
     return (
        <div className="grid gap-6 md:grid-cols-3">
         <Skeleton className="md:col-span-2 h-96" />
