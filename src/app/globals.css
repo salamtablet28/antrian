@@ -10,8 +10,8 @@
 }
 
 @media print {
-  body * {
-    visibility: hidden;
+  body > *:not(.printable-area) {
+    display: none;
   }
   .printable-area,
   .printable-area * {
@@ -32,25 +32,33 @@
     display: none;
   }
 
-  #report-content, #report-content * {
-    visibility: visible;
+  /* Keep report content visible for printing reports */
+  body > main > div[id="report-content"],
+  body > main > div[id="report-content"] * {
+      display: block;
+      visibility: visible;
   }
   
+  main:has(#report-content) {
+      display: block !important;
+      visibility: visible !important;
+  }
+
   #report-content {
     position: absolute;
     left: 0;
     top: 0;
     width: 100%;
-    padding: 2rem;
+    padding: 1rem;
+    margin: 0;
   }
 
   main {
-    visibility: hidden !important;
     padding: 0 !important;
     margin: 0 !important;
   }
 
-  body > div:first-child {
+  header {
     display: none;
   }
 }
