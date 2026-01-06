@@ -20,6 +20,19 @@ export default function Header() {
   const router = useRouter();
   const [user, setUser] = useState<object | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, []);
 
   useEffect(() => {
     setLoading(true);
@@ -39,6 +52,10 @@ export default function Header() {
   };
 
   const visibleLinks = navLinks.filter(link => link.public || user);
+  
+  if (isFullscreen && pathname === '/display') {
+    return null;
+  }
 
   return (
     <div className="fullscreen:hidden">
