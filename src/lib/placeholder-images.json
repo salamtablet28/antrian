@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "corporate-logo",
+      "description": "Corporate Logo Placeholder",
+      "imageUrl": "https://images.unsplash.com/photo-1762939079730-23708c0dd337?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjb3Jwb3JhdGUlMjBsb2dvfGVufDB8fHx8MTc2NzY0Nzg2OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "corporate logo"
+    },
+    {
+      "id": "unmaha-logo",
+      "description": "UNMAHA Logo Placeholder",
+      "imageUrl": "https://images.unsplash.com/photo-1695556575317-9d49e3dccf75?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx1bml2ZXJzaXR5JTIwbG9nb3xlbnwwfHx8fDE3Njc1NzU3NDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "university logo"
+    }
+  ]
 }

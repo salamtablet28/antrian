@@ -8,11 +8,16 @@ import { useState, useEffect } from 'react';
 import { Maximize, Minimize } from 'lucide-react';
 import { Button } from './ui/button';
 import { usePathname } from 'next/navigation';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function Display() {
   const { state } = useQueueStore();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const pathname = usePathname();
+
+  const corporateLogo = PlaceHolderImages.find(p => p.id === 'corporate-logo');
+  const unmahaLogo = PlaceHolderImages.find(p => p.id === 'unmaha-logo');
 
   const handleFullscreenToggle = () => {
     if (!document.fullscreenElement) {
@@ -53,10 +58,17 @@ export default function Display() {
 
   return (
     <div className="relative w-full h-full flex flex-col gap-8 text-center">
-       {isDisplayPage && (
+       {isDisplayPage && !isFullscreen && (
         <div className="absolute top-4 right-4 z-50">
           <Button onClick={handleFullscreenToggle} variant="ghost" size="icon">
             {isFullscreen ? <Minimize className="h-6 w-6" /> : <Maximize className="h-6 w-6" />}
+          </Button>
+        </div>
+      )}
+       {isDisplayPage && isFullscreen && (
+        <div className="absolute top-4 right-4 z-50">
+          <Button onClick={handleFullscreenToggle} variant="ghost" size="icon" className="text-white bg-black/20 hover:bg-black/40 hover:text-white">
+            <Minimize className="h-6 w-6" />
           </Button>
         </div>
       )}
@@ -102,6 +114,31 @@ export default function Display() {
           </div>
         </CardContent>
       </Card>
+      <div className="w-full flex justify-between items-center px-4 pb-4 fullscreen:absolute fullscreen:bottom-0 fullscreen:left-0 fullscreen:right-0">
+        {corporateLogo && (
+          <Image
+            src={corporateLogo.imageUrl}
+            alt={corporateLogo.description}
+            width={200}
+            height={50}
+            className="object-contain"
+            data-ai-hint={corporateLogo.imageHint}
+          />
+        )}
+        <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">Supported by:</span>
+            {unmahaLogo && (
+            <Image
+                src={unmahaLogo.imageUrl}
+                alt={unmahaLogo.description}
+                width={150}
+                height={50}
+                className="object-contain"
+                data-ai-hint={unmahaLogo.imageHint}
+            />
+            )}
+        </div>
+      </div>
     </div>
   );
 }
