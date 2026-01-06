@@ -4,9 +4,10 @@
 import { useQueueStore } from '@/hooks/use-queue-store';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Clock, Users, BarChart3 } from 'lucide-react';
+import { Clock, Users, BarChart3, Download } from 'lucide-react';
 import { format, formatDistanceStrict } from 'date-fns';
 import { id } from 'date-fns/locale';
+import { Button } from '@/components/ui/button';
 
 export default function ReportsPage() {
   const { state } = useQueueStore();
@@ -35,15 +36,24 @@ export default function ReportsPage() {
   const overallTotalDuration = Object.values(statsByCounter).reduce((sum, s) => sum + s.totalDuration, 0);
   const overallAverageDuration = overallTotalServed > 0 ? overallTotalDuration / overallTotalServed : 0;
 
+  const handlePrint = () => {
+    window.print();
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6" id="report-content">
+      <div className="flex items-center justify-between print-hide">
         <div>
             <h1 className="text-3xl font-bold">Laporan Antrian</h1>
             <p className="text-muted-foreground">Analisis rekapitulasi pelayanan antrian.</p>
         </div>
-        <BarChart3 className="h-8 w-8 text-muted-foreground" />
+        <div className="flex items-center gap-2">
+          <Button onClick={handlePrint} variant="outline">
+            <Download className="h-4 w-4 mr-2" />
+            Unduh PDF
+          </Button>
+          <BarChart3 className="h-8 w-8 text-muted-foreground" />
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">

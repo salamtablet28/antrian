@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
@@ -25,7 +26,7 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased min-h-screen flex flex-col fullscreen:bg-background">
         <Header />
-        <main className="flex-grow container mx-auto p-4 md:p-8 fullscreen:p-0 fullscreen:container-none fullscreen:mx-0">
+        <main className="flex-grow container mx-auto p-4 md:p-8 fullscreen:p-0 fullscreen:container-none fullscreen:mx-0 print-hide">
           {children}
         </main>
         <Toaster />

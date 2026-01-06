@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -25,6 +26,32 @@
     display: flex;
     justify-content: center;
     align-items: center;
+  }
+  
+  .print-hide {
+    display: none;
+  }
+
+  #report-content, #report-content * {
+    visibility: visible;
+  }
+  
+  #report-content {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 2rem;
+  }
+
+  main {
+    visibility: hidden !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  body > div:first-child {
+    display: none;
   }
 }
 
