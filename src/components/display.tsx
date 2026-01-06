@@ -99,7 +99,7 @@ export default function Display() {
   const lastServed = [...state.served].reverse().slice(0, 4);
 
   return (
-    <div className="relative w-full h-full flex flex-col gap-4 text-center p-4 fullscreen:p-4 bg-background">
+    <div className="relative w-full h-full flex flex-row gap-4 text-center p-4 fullscreen:p-4 bg-background">
        {isDisplayPage && !isFullscreen && (
         <div className="absolute top-4 right-4 z-50">
           <Button onClick={handleFullscreenToggle} variant="ghost" size="icon">
@@ -114,8 +114,10 @@ export default function Display() {
           </Button>
         </div>
       )}
-      <div className="grid grid-cols-3 gap-4 flex-grow">
-        <Card className="relative col-span-2 flex flex-col justify-center items-center bg-card shadow-xl overflow-hidden">
+      
+      {/* Left Column */}
+      <div className="flex-grow flex flex-col">
+        <Card className="relative flex-grow flex flex-col justify-center items-center bg-card shadow-xl overflow-hidden">
             {corporateLogoUrl && (
                 <Image
                     src={corporateLogoUrl}
@@ -130,7 +132,7 @@ export default function Display() {
                 Now Serving
             </CardTitle>
             </CardHeader>
-            <CardContent className="relative w-full h-48 flex items-center justify-center overflow-hidden">
+            <CardContent className="relative w-full flex-grow flex items-center justify-center overflow-hidden">
             <AnimatePresence mode="popLayout">
                 <motion.div
                 key={state.serving?.id || 'none'}
@@ -145,72 +147,76 @@ export default function Display() {
             </AnimatePresence>
             </CardContent>
         </Card>
+      </div>
+
+      {/* Right Column */}
+      <div className="w-1/3 flex flex-col gap-4">
         <Card className="col-span-1 shadow-xl flex flex-col">
             <CardHeader>
             <CardTitle className="text-2xl md:text-3xl text-muted-foreground font-headline">
                 Last Called
             </CardTitle>
             </CardHeader>
-            <CardContent className="flex-grow flex flex-col justify-around gap-4">
+            <CardContent className="flex-grow flex flex-col justify-around gap-2 p-4 pt-0">
             {Array.from({ length: 4 }).map((_, index) => (
               <div
                 key={index}
-                className="p-4 bg-secondary rounded-lg flex-1 flex items-center justify-center"
+                className="p-2 bg-secondary rounded-lg flex-1 flex items-center justify-center"
               >
-                <p className="text-3xl md:text-5xl font-semibold text-secondary-foreground">
+                <p className="text-3xl md:text-4xl font-semibold text-secondary-foreground">
                   {lastServed[index]?.id || '----'}
                 </p>
               </div>
             ))}
             </CardContent>
         </Card>
-      </div>
 
-      <Card className="shadow-xl">
-        <Carousel 
-            plugins={[plugin.current]}
-            className="w-full"
-            onMouseEnter={plugin.current.stop}
-            onMouseLeave={plugin.current.reset}
-        >
-          <CarouselContent>
-             {adImages.map((ad, index) => (
-              <CarouselItem key={index}>
-                <div className="p-1">
-                  <Card className="overflow-hidden">
-                    <CardContent className="flex aspect-[4/1] items-center justify-center p-0">
-                       <Image 
-                        src={ad.imageUrl}
-                        alt={ad.description}
-                        width={1200}
-                        height={300}
-                        className="w-full h-full object-cover"
-                        data-ai-hint={ad.imageHint}
-                       />
-                    </CardContent>
-                  </Card>
-                </div>
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-        </Carousel>
-      </Card>
-      
-      <div className="w-full flex justify-center items-center py-2 shrink-0">
-        <div className="flex flex-col items-center gap-2">
-            <span className="text-sm text-muted-foreground">Supported by:</span>
-            {sponsorLogoUrl && (
-            <Image
-                src={sponsorLogoUrl}
-                alt="Sponsor Logo"
-                width={150}
-                height={50}
-                className="object-contain"
-            />
-            )}
-            <Link href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold hover:underline" style={{ color: 'hsl(var(--destructive))' }}>
-              www.unmaha.ac.id
-            </Link>
+        <Card className="shadow-xl">
+          <Carousel 
+              plugins={[plugin.current]}
+              className="w-full"
+              onMouseEnter={plugin.current.stop}
+              onMouseLeave={plugin.current.reset}
+          >
+            <CarouselContent>
+              {adImages.map((ad, index) => (
+                <CarouselItem key={index}>
+                  <div className="p-1">
+                    <Card className="overflow-hidden">
+                      <CardContent className="flex aspect-video items-center justify-center p-0">
+                        <Image 
+                          src={ad.imageUrl}
+                          alt={ad.description}
+                          width={600}
+                          height={400}
+                          className="w-full h-full object-cover"
+                          data-ai-hint={ad.imageHint}
+                        />
+                      </CardContent>
+                    </Card>
+                  </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+          </Carousel>
+        </Card>
+        
+        <div className="w-full flex justify-center items-center py-2 shrink-0 mt-auto">
+          <div className="flex flex-col items-center gap-2">
+              <span className="text-sm text-muted-foreground">Supported by:</span>
+              {sponsorLogoUrl && (
+              <Image
+                  src={sponsorLogoUrl}
+                  alt="Sponsor Logo"
+                  width={150}
+                  height={50}
+                  className="object-contain"
+              />
+              )}
+              <Link href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold hover:underline" style={{ color: 'hsl(var(--destructive))' }}>
+                www.unmaha.ac.id
+              </Link>
+          </div>
         </div>
       </div>
     </div>
