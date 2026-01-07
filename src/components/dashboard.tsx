@@ -39,10 +39,10 @@ export default function Dashboard() {
     const ticket = await callNext();
     if (ticket && state) {
       const counterName = state.counters?.find(c => c.id === state.counter)?.name || state.counter;
-      const ticketNumberOgan = ticket.id.replace(/-/g, ' ').split('').join(' ');
-      const counterNameOgan = counterName.toString().replace(/(\d+)/g, ' $1');
+      const ticketNumberPalembang = ticket.id.replace(/-/g, ' ').split('').join(' ');
+      const counterNamePalembang = counterName.toString().replace(/(\d+)/g, ' $1');
 
-      const textToSpeak = `Nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di ${counterName}. . . . Nomor antrian, ${ticketNumberOgan}, di ${counterNameOgan}`;
+      const textToSpeak = `Nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di ${counterName}. . . . Nomor antrian, ${ticketNumberPalembang}, di ${counterNamePalembang}`;
       speak(textToSpeak);
     }
   };
@@ -51,10 +51,10 @@ export default function Dashboard() {
     const ticket = recall();
     if (ticket && state) {
       const counterName = state.counters?.find(c => c.id === state.counter)?.name || state.counter;
-       const ticketNumberOgan = ticket.id.replace(/-/g, ' ').split('').join(' ');
-       const counterNameOgan = counterName.toString().replace(/(\d+)/g, ' $1');
+       const ticketNumberPalembang = ticket.id.replace(/-/g, ' ').split('').join(' ');
+       const counterNamePalembang = counterName.toString().replace(/(\d+)/g, ' $1');
 
-      const textToSpeak = `Panggilan ulang untuk nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di ${counterName}. . . . Panggilan ulang untuk nomor antrian, ${ticketNumberOgan}, di ${counterNameOgan}`;
+      const textToSpeak = `Panggilan ulang untuk nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di ${counterName}. . . . Panggilan ulang untuk nomor antrian, ${ticketNumberPalembang}, di ${counterNamePalembang}`;
       speak(textToSpeak);
     }
   };

@@ -100,9 +100,9 @@ export default function Display() {
   useEffect(() => {
     if (state?.serving?.id && state?.counters) {
         const counterName = state.counters.find(c => c.id === state.counter)?.name || `Loket ${state.counter}`;
-        const ticketNumberOgan = state.serving.id.replace(/-/g, ' ').split('').join(' ');
-        const counterNameOgan = counterName.toString().replace(/(\d+)/g, ' $1');
-        const textToSpeak = `Nomor antrian, ${state.serving.id.replace(/-/g, ' ')}, di ${counterName}. . . . Nomor antrian, ${ticketNumberOgan}, di ${counterNameOgan}`;
+        const ticketNumberPalembang = state.serving.id.replace(/-/g, ' ').split('').join(' ');
+        const counterNamePalembang = counterName.toString().replace(/(\d+)/g, ' $1');
+        const textToSpeak = `Nomor antrian, ${state.serving.id.replace(/-/g, ' ')}, di ${counterName}. . . . Nomor antrian, ${ticketNumberPalembang}, di ${counterNamePalembang}`;
 
         try {
             const utterance = new SpeechSynthesisUtterance(textToSpeak);
@@ -262,7 +262,7 @@ export default function Display() {
         </div>
         <div className="text-center">
             <p className="text-lg font-bold">Terima Kasih Atas Kunjungan Anda</p>
-            <p className="text-xs text-muted-foreground">Kami menggunakan Bahasa Indonesia & Bahasa Daerah Ogan</p>
+            <p className="text-xs text-muted-foreground">Layanan ini menggunakan Bahasa Indonesia & Bahasa Daerah Palembang</p>
         </div>
         <Button onClick={toggleFullScreen} variant="ghost" size="icon" className="print-hide">
             {isFullscreen ? <Minimize /> : <Expand />}
