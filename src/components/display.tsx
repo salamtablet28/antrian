@@ -2,7 +2,6 @@
 
 import { useQueueStore } from '@/hooks/use-queue-store';
 import { Card, CardContent } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import {
   Carousel,
   CarouselContent,
@@ -16,6 +15,7 @@ import { Button } from './ui/button';
 import { Expand, Minimize } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { Ad } from '@/lib/types';
+import { Skeleton } from './ui/skeleton';
 
 const ADS_STORAGE_KEY = 'carouselAds';
 const CORPORATE_LOGO_KEY = 'corporateLogo';
@@ -27,29 +27,51 @@ export default function Display() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const mainRef = useRef<HTMLElement | null>(null);
 
-  const [adImages, setAdImages] = useState<Ad[]>([]);
-  const [corporateLogo, setCorporateLogo] = useState('');
-  const [sponsorLogo, setSponsorLogo] = useState('');
+  const [adImages, setAdImages] = useState<Ad[] | null>(null);
+  const [corporateLogo, setCorporateLogo] = useState<string | null>(null);
+  const [sponsorLogo, setSponsorLogo] = useState<string | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMounted) return;
+
     // Function to load all data from localStorage or fall back to defaults
     const loadDisplayData = () => {
       // Ads
-      const savedAdsRaw = localStorage.getItem(ADS_STORAGE_KEY);
-      if (savedAdsRaw) {
-        setAdImages(JSON.parse(savedAdsRaw));
-      } else {
-        const defaultAds = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
-        setAdImages(defaultAds);
+      try {
+        const savedAdsRaw = localStorage.getItem(ADS_STORAGE_KEY);
+        if (savedAdsRaw) {
+          setAdImages(JSON.parse(savedAdsRaw));
+        } else {
+          const defaultAds = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
+          setAdImages(defaultAds);
+        }
+      } catch (e) {
+          console.error("Failed to load ads", e);
+          setAdImages(PlaceHolderImages.filter(p => p.id.startsWith('ad-')));
       }
       
       // Corporate Logo
-      const savedCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
-      setCorporateLogo(savedCorporateLogo || PlaceHolderImages.find(p => p.id === 'corporate-logo')?.imageUrl || '');
+       try {
+        const savedCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
+        setCorporateLogo(savedCorporateLogo || PlaceHolderImages.find(p => p.id === 'corporate-logo')?.imageUrl || '');
+      } catch (e) {
+        console.error("Failed to load corporate logo", e);
+        setCorporateLogo(PlaceHolderImages.find(p => p.id === 'corporate-logo')?.imageUrl || '');
+      }
 
       // Sponsor Logo
-      const savedSponsorLogo = localStorage.getItem(SPONSOR_LOGO_KEY);
-      setSponsorLogo(savedSponsorLogo || PlaceHolderImages.find(p => p.id === 'unmaha-logo')?.imageUrl || '');
+       try {
+        const savedSponsorLogo = localStorage.getItem(SPONSOR_LOGO_KEY);
+        setSponsorLogo(savedSponsorLogo || PlaceHolderImages.find(p => p.id === 'unmaha-logo')?.imageUrl || '');
+      } catch (e) {
+        console.error("Failed to load sponsor logo", e);
+        setSponsorLogo(PlaceHolderImages.find(p => p.id === 'unmaha-logo')?.imageUrl || '');
+      }
     };
     
     loadDisplayData();
@@ -65,7 +87,7 @@ export default function Display() {
     return () => {
         window.removeEventListener('storage', handleStorageChange);
     };
-  }, []);
+  }, [isMounted]);
 
   useEffect(() => {
     if (state?.serving?.id) {
@@ -101,6 +123,39 @@ export default function Display() {
       document.exitFullscreen();
     }
   };
+
+  if (!isMounted || !adImages || corporateLogo === null || sponsorLogo === null) {
+      return (
+      <div className="flex flex-col h-full bg-background fullscreen:bg-background gap-4 p-4">
+        <header className="flex items-center justify-between p-4 bg-card text-card-foreground shadow-md fullscreen:rounded-lg">
+          <Skeleton className="h-10 w-36" />
+          <div className="text-right">
+             <Skeleton className="h-6 w-48" />
+             <Skeleton className="h-4 w-40 mt-2" />
+          </div>
+        </header>
+        <main className="flex-grow flex flex-col md:flex-row gap-4">
+            <div className="flex-1 md:w-3/5">
+                <Skeleton className="h-full w-full rounded-lg" />
+            </div>
+            <div className="flex-1 md:w-2/5 flex flex-col gap-4">
+                <Skeleton className="flex-grow rounded-lg"/>
+                 <div className="grid grid-cols-2 gap-4 h-1/2">
+                    <Skeleton className="h-full w-full rounded-lg"/>
+                    <Skeleton className="h-full w-full rounded-lg"/>
+                    <Skeleton className="h-full w-full rounded-lg"/>
+                    <Skeleton className="h-full w-full rounded-lg"/>
+                 </div>
+            </div>
+        </main>
+         <footer className="flex items-center justify-between p-4 bg-card text-card-foreground shadow-md fullscreen:rounded-lg">
+            <Skeleton className="h-10 w-28" />
+            <Skeleton className="h-6 w-72" />
+            <Skeleton className="h-10 w-10" />
+         </footer>
+      </div>
+    );
+  }
 
 
   return (
@@ -162,7 +217,7 @@ export default function Display() {
                 {state?.serving?.id || '----'}
               </p>
               <p className="text-2xl font-semibold">
-                DI <span className="font-bold">{state?.serving?.servedByCounter || '----'}</span>
+                DI <span className="font-bold">{state?.serving ? (state.counters.find(c => c.name === state.serving.servedByCounter)?.name || state.serving.servedByCounter) : '----'}</span>
               </p>
             </CardContent>
           </Card>
@@ -197,3 +252,5 @@ export default function Display() {
     </div>
   );
 }
+
+    
