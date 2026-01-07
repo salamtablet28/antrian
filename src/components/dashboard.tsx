@@ -39,10 +39,7 @@ export default function Dashboard() {
     const ticket = await callNext();
     if (ticket && state) {
       const counterName = state.counters?.find(c => c.id === state.counter)?.name || state.counter;
-      const ticketNumberJawa = ticket.id.replace(/-/g, ' ').split('').join(' ');
-      const counterNameJawa = counterName.toString().replace(/(\d+)/g, ' $1');
-
-      const textToSpeak = `Nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di ${counterName}. . . . Nomer antrian, ${ticketNumberJawa}, wonten ing ${counterNameJawa}`;
+      const textToSpeak = `Nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di ${counterName}`;
       speak(textToSpeak);
     }
   };
@@ -51,10 +48,7 @@ export default function Dashboard() {
     const ticket = recall();
     if (ticket && state) {
       const counterName = state.counters?.find(c => c.id === state.counter)?.name || state.counter;
-       const ticketNumberJawa = ticket.id.replace(/-/g, ' ').split('').join(' ');
-       const counterNameJawa = counterName.toString().replace(/(\d+)/g, ' $1');
-
-      const textToSpeak = `Panggilan ulang untuk nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di ${counterName}. . . . Panggilan ulang kagem nomer antrian, ${ticketNumberJawa}, wonten ing ${counterNameJawa}`;
+      const textToSpeak = `Panggilan ulang untuk nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di ${counterName}`;
       speak(textToSpeak);
     }
   };

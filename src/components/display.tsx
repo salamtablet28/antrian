@@ -100,9 +100,7 @@ export default function Display() {
   useEffect(() => {
     if (state?.serving?.id && state?.counters) {
         const counterName = state.counters.find(c => c.id === state.serving?.servedByCounter)?.name || state.serving?.servedByCounter || `Loket ${state.counter}`;
-        const ticketNumberJawa = state.serving.id.replace(/-/g, ' ').split('').join(' ');
-        const counterNameJawa = counterName.toString().replace(/(\d+)/g, ' $1');
-        const textToSpeak = `Nomor antrian, ${state.serving.id.replace(/-/g, ' ')}, di ${counterName}. . . . Nomer antrian, ${ticketNumberJawa}, wonten ing ${counterNameJawa}`;
+        const textToSpeak = `Nomor antrian, ${state.serving.id.replace(/-/g, ' ')}, di ${counterName}`;
 
         try {
             const utterance = new SpeechSynthesisUtterance(textToSpeak);
@@ -228,7 +226,7 @@ export default function Display() {
                 {state?.serving?.id || '----'}
               </p>
               <p className="text-2xl font-semibold">
-                DI <span className="font-bold">{state?.serving && state?.counters ? (state.counters.find(c => c.name === state.serving.servedByCounter)?.name || state.serving.servedByCounter) : '----'}</span>
+                DI <span className="font-bold">{state?.serving && state?.counters ? (state.counters.find(c => c.id === state.serving.servedByCounter)?.name || state.serving.servedByCounter) : '----'}</span>
               </p>
             </CardContent>
           </Card>
@@ -262,7 +260,6 @@ export default function Display() {
         </div>
         <div className="text-center">
             <p className="text-lg font-bold">Terima Kasih Atas Kunjungan Anda</p>
-            <p className="text-xs text-muted-foreground">Layanan ini menggunakan Bahasa Indonesia & Bahasa Jawa</p>
         </div>
         <Button onClick={toggleFullScreen} variant="ghost" size="icon" className="print-hide">
             {isFullscreen ? <Minimize /> : <Expand />}
