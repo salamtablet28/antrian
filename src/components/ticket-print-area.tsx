@@ -4,14 +4,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTicketPrintStore } from '@/hooks/use-ticket-print-store';
+import { useQueueStore } from '@/hooks/use-queue-store';
 
 export function TicketPrintArea() {
-    const { ticketToPrint, corporateLogoUrl, sponsorLogoUrl } = useTicketPrintStore();
+    const { ticketToPrint, corporateLogoUrl, sponsorLogoUrl, adImageUrl } = useTicketPrintStore();
 
-    // The component is always in the DOM in layout.tsx, but is hidden by default with CSS.
-    // It's made visible only during printing.
     if (!ticketToPrint) {
-        return null; // Don't render anything if there's no ticket to print yet.
+        return null; 
     }
 
     return (
@@ -32,11 +31,25 @@ export function TicketPrintArea() {
                     )}
                 </div>
                 
-                <div className="flex flex-col items-center justify-center flex-grow gap-2">
+                <div className="flex flex-col items-center justify-center flex-grow w-full">
                     <p className="text-lg">Nomor Antrian Anda</p>
-                    <p className="text-8xl font-bold tracking-wider">
-                        {ticketToPrint.id}
-                    </p>
+                    <div className="flex items-center justify-center w-full my-2">
+                        {adImageUrl && (
+                             <div className="w-[40%] flex-shrink-0 pr-2">
+                                <Image
+                                    src={adImageUrl}
+                                    alt="Advertisement"
+                                    width={120}
+                                    height={120}
+                                    className="object-contain w-full h-auto"
+                                    unoptimized
+                                />
+                            </div>
+                        )}
+                        <p className="text-8xl font-bold tracking-wider flex-grow">
+                            {ticketToPrint.id}
+                        </p>
+                    </div>
                     <p className="text-base">Harap tunggu nomor Anda dipanggil.</p>
                 </div>
 
