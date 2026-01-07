@@ -99,10 +99,10 @@ export default function Display() {
 
   useEffect(() => {
     if (state?.serving?.id && state?.counters) {
-        const counterName = state.counters.find(c => c.id === state.counter)?.name || `Loket ${state.counter}`;
-        const ticketNumberPalembang = state.serving.id.replace(/-/g, ' ').split('').join(' ');
-        const counterNamePalembang = counterName.toString().replace(/(\d+)/g, ' $1');
-        const textToSpeak = `Nomor antrian, ${state.serving.id.replace(/-/g, ' ')}, di ${counterName}. . . . Nomor antrian, ${ticketNumberPalembang}, di ${counterNamePalembang}`;
+        const counterName = state.counters.find(c => c.id === state.serving?.servedByCounter)?.name || state.serving?.servedByCounter || `Loket ${state.counter}`;
+        const ticketNumberJawa = state.serving.id.replace(/-/g, ' ').split('').join(' ');
+        const counterNameJawa = counterName.toString().replace(/(\d+)/g, ' $1');
+        const textToSpeak = `Nomor antrian, ${state.serving.id.replace(/-/g, ' ')}, di ${counterName}. . . . Nomer antrian, ${ticketNumberJawa}, wonten ing ${counterNameJawa}`;
 
         try {
             const utterance = new SpeechSynthesisUtterance(textToSpeak);
@@ -112,7 +112,7 @@ export default function Display() {
             console.error("Speech synthesis failed", error);
         }
     }
-  }, [state?.serving?.id, state?.counter, state?.counters]);
+  }, [state?.serving?.id, state?.serving?.servedByCounter, state?.counter, state?.counters]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -262,7 +262,7 @@ export default function Display() {
         </div>
         <div className="text-center">
             <p className="text-lg font-bold">Terima Kasih Atas Kunjungan Anda</p>
-            <p className="text-xs text-muted-foreground">Layanan ini menggunakan Bahasa Indonesia & Bahasa Daerah Palembang</p>
+            <p className="text-xs text-muted-foreground">Layanan ini menggunakan Bahasa Indonesia & Bahasa Jawa</p>
         </div>
         <Button onClick={toggleFullScreen} variant="ghost" size="icon" className="print-hide">
             {isFullscreen ? <Minimize /> : <Expand />}

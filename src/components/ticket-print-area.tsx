@@ -70,7 +70,7 @@ export function TicketPrintArea() {
                     <Link href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#E62828]">
                         www.unmaha.ac.id
                     </Link>
-                    <p className="text-xs pt-1 text-muted-foreground">Layanan ini menggunakan Bahasa Indonesia & Bahasa Daerah Palembang</p>
+                    <p className="text-xs pt-1 text-muted-foreground">Layanan ini menggunakan Bahasa Indonesia & Bahasa Jawa</p>
                     <p className="text-xs pt-2">{new Date(ticketToPrint.timestamp).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'medium' })}</p>
                 </div>
             </div>
