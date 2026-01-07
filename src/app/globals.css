@@ -4,17 +4,21 @@
 @tailwind utilities;
 
 @media print {
-  /* Sembunyikan semua elemen di body secara default saat mencetak */
-  body > * {
+  body.printing-ticket > *:not(.printable-area) {
     display: none !important;
-    visibility: hidden !important;
+  }
+  body.printing-report > *:not(#printable-report-container) {
+    display: none !important;
   }
 
-  /* Tampilkan hanya container area cetak yang relevan */
-  body > .printable-area,
-  body > #printable-report-container {
-    display: block !important;
-    visibility: visible !important;
+  .printable-area, #printable-report-container {
+    display: none; /* Hide by default */
+  }
+
+  body.printing-ticket .printable-area {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
     position: absolute;
     left: 0;
     top: 0;
@@ -24,14 +28,14 @@
     margin: 0;
   }
 
-  /* Styling khusus untuk area tiket agar di tengah */
-  body > .printable-area {
-    display: flex !important;
-    justify-content: center;
-    align-items: center;
+  body.printing-report #printable-report-container {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
   }
-  
-  /* Pastikan elemen yang tidak perlu dicetak tetap tersembunyi */
+
   .print-hide {
     display: none !important;
   }
