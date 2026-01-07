@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useTicketPrintStore } from '@/hooks/use-ticket-print-store';
 
 export function TicketPrintArea() {
-    const { ticketToPrint, corporateLogoUrl, sponsorLogoUrl, adImageUrl } = useTicketPrintStore();
+    const { ticketToPrint, corporateLogoUrl } = useTicketPrintStore();
 
     if (!ticketToPrint) {
         return null; 
@@ -31,7 +31,7 @@ export function TicketPrintArea() {
                     )}
                 </div>
                 
-                <div className="flex flex-col items-center justify-center w-full">
+                <div className="flex flex-col items-center justify-center w-full my-2 border-y border-dashed border-black py-3">
                     <p className="text-sm">Nomor Antrian Anda</p>
                     <p className="text-6xl font-bold my-2">
                         {ticketToPrint.id}
@@ -39,31 +39,8 @@ export function TicketPrintArea() {
                     <p className="text-sm font-semibold">Harap tunggu nomor Anda dipanggil.</p>
                 </div>
 
-                 {adImageUrl && (
-                    <div className="w-full my-3">
-                        <Image
-                            src={adImageUrl}
-                            alt="Advertisement"
-                            width={180}
-                            height={100}
-                            className="object-contain w-full h-auto"
-                            unoptimized
-                        />
-                    </div>
-                )}
-
-                <div className="flex flex-col items-center gap-1 flex-shrink-0 mt-3 border-t border-black border-dashed w-full pt-2">
-                    <p className="text-[10px] font-semibold">Supported by:</p>
-                    {sponsorLogoUrl && (
-                        <Image 
-                            src={sponsorLogoUrl} 
-                            alt="Sponsor Logo" 
-                            width={100} 
-                            height={30} 
-                            className="object-contain"
-                            unoptimized
-                        />
-                    )}
+                <div className="flex flex-col items-center gap-1 flex-shrink-0 mt-2">
+                    <p className="text-[10px] font-semibold">Didukung oleh:</p>
                     <p className='font-bold text-[11px] text-[#E62828]'>
                         Universitas Mahakarya Asia
                     </p>
