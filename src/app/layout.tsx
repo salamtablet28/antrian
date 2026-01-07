@@ -26,7 +26,7 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased min-h-screen flex flex-col fullscreen:bg-background h-full">
         <Header />
-        <main className="flex-grow container mx-auto p-4 md:p-8 fullscreen:p-0 fullscreen:max-w-full fullscreen:mx-0 print-hide flex flex-col">
+        <main id="printable-report-container" className="flex-grow container mx-auto p-4 md:p-8 fullscreen:p-0 fullscreen:max-w-full fullscreen:mx-0 flex flex-col">
           {children}
         </main>
         <Toaster />
