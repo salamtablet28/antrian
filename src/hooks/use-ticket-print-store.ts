@@ -65,9 +65,7 @@ export const useTicketPrintStore = (() => {
 
   const printTicket = () => {
     if (typeof window !== 'undefined') {
-      document.body.classList.add('printing-ticket');
       window.print();
-      document.body.classList.remove('printing-ticket');
     }
   };
 
