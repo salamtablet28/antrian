@@ -9,8 +9,8 @@ const CORPORATE_LOGO_KEY = 'corporateLogo';
 const SPONSOR_LOGO_KEY = 'sponsorLogo';
 
 type TicketPrintState = {
-  generatedTicket: Ticket | null;
-  setGeneratedTicket: (ticket: Ticket | null) => void;
+  ticketToPrint: Ticket | null;
+  setTicketToPrint: (ticket: Ticket | null) => void;
   printTicket: () => void;
   corporateLogoUrl: string;
   sponsorLogoUrl: string;
@@ -18,14 +18,14 @@ type TicketPrintState = {
 
 // This hook manages the state for the printable ticket to decouple it from other components.
 export const useTicketPrintStore = (() => {
-  let generatedTicket: Ticket | null = null;
+  let ticketToPrint: Ticket | null = null;
   let corporateLogoUrl = '';
   let sponsorLogoUrl = '';
 
-  const listeners = new Set<(state: Omit<TicketPrintState, 'setGeneratedTicket' | 'printTicket'>) => void>();
+  const listeners = new Set<(state: Omit<TicketPrintState, 'setTicketToPrint' | 'printTicket'>) => void>();
 
-  const setGeneratedTicket = (ticket: Ticket | null) => {
-    generatedTicket = ticket;
+  const setTicketToPrint = (ticket: Ticket | null) => {
+    ticketToPrint = ticket;
     notifyListeners();
   };
   
@@ -41,7 +41,7 @@ export const useTicketPrintStore = (() => {
   const notifyListeners = () => {
     loadLogos();
     for (const listener of listeners) {
-      listener({ generatedTicket, corporateLogoUrl, sponsorLogoUrl });
+      listener({ ticketToPrint, corporateLogoUrl, sponsorLogoUrl });
     }
   };
 
@@ -55,15 +55,15 @@ export const useTicketPrintStore = (() => {
 
   // The actual hook that components will use
   return function useTicketPrintStore(): TicketPrintState {
-    const [state, setState] = useState({ generatedTicket, corporateLogoUrl, sponsorLogoUrl });
+    const [state, setState] = useState({ ticketToPrint, corporateLogoUrl, sponsorLogoUrl });
 
     useEffect(() => {
       // Initial load of logos when component mounts
       loadLogos();
       // Set initial state
-      setState({ generatedTicket, corporateLogoUrl, sponsorLogoUrl });
+      setState({ ticketToPrint, corporateLogoUrl, sponsorLogoUrl });
 
-      const listener = (newState: Omit<TicketPrintState, 'setGeneratedTicket' | 'printTicket'>) => {
+      const listener = (newState: Omit<TicketPrintState, 'setTicketToPrint' | 'printTicket'>) => {
         setState(newState);
       };
 
@@ -75,7 +75,7 @@ export const useTicketPrintStore = (() => {
 
     return {
       ...state,
-      setGeneratedTicket,
+      setTicketToPrint,
       printTicket,
     };
   };

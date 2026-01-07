@@ -6,9 +6,9 @@ import Link from 'next/link';
 import { useTicketPrintStore } from '@/hooks/use-ticket-print-store';
 
 export function TicketPrintArea() {
-    const { generatedTicket, corporateLogoUrl, sponsorLogoUrl } = useTicketPrintStore();
+    const { ticketToPrint, corporateLogoUrl, sponsorLogoUrl } = useTicketPrintStore();
 
-    if (!generatedTicket) {
+    if (!ticketToPrint) {
         return null;
     }
 
@@ -33,7 +33,7 @@ export function TicketPrintArea() {
                 <div className="flex flex-col items-center justify-center flex-grow gap-2">
                     <p className="text-lg">Nomor Antrian Anda</p>
                     <p className="text-8xl font-bold tracking-wider">
-                        {generatedTicket.id}
+                        {ticketToPrint.id}
                     </p>
                     <p className="text-base">Harap tunggu nomor Anda dipanggil.</p>
                 </div>
@@ -56,7 +56,7 @@ export function TicketPrintArea() {
                     <Link href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#E62828]">
                         www.unmaha.ac.id
                     </Link>
-                    <p className="text-xs pt-2">{new Date(generatedTicket.timestamp).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'medium' })}</p>
+                    <p className="text-xs pt-2">{new Date(ticketToPrint.timestamp).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'medium' })}</p>
                 </div>
             </div>
         </div>

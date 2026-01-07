@@ -13,18 +13,26 @@ import { useTicketPrintStore } from '@/hooks/use-ticket-print-store';
 export default function TakeTicket() {
   const { state, takeTicket } = useQueueStore();
   const [loading, setLoading] = useState(false);
+  const [generatedTicket, setGeneratedTicket] = useState<TicketType | null>(null);
   
-  // Use the dedicated printing store
-  const { generatedTicket, setGeneratedTicket, printTicket } = useTicketPrintStore();
+  const { setTicketToPrint, printTicket } = useTicketPrintStore();
 
   const handleTakeTicket = async () => {
     setLoading(true);
     const newTicket = await takeTicket();
     if (newTicket) {
       setGeneratedTicket(newTicket);
+      setTicketToPrint(newTicket);
     }
     setLoading(false);
   };
+
+  const handlePrintClick = () => {
+    if (generatedTicket) {
+      setTicketToPrint(generatedTicket);
+      printTicket();
+    }
+  }
 
   if (!state) {
     return (
@@ -57,7 +65,7 @@ export default function TakeTicket() {
           <CardFooter className="flex-col gap-4">
             <p className="text-muted-foreground">Tiket Anda adalah:</p>
             <div className="text-6xl font-bold text-primary">{generatedTicket.id}</div>
-            <Button variant="outline" onClick={printTicket}>
+            <Button variant="outline" onClick={handlePrintClick}>
                 <Printer className="mr-2 h-4 w-4" />
                 Cetak Tiket
             </Button>
