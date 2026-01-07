@@ -181,76 +181,78 @@ export default function Display() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow flex flex-col md:flex-row gap-4 p-4 fullscreen:p-2 fullscreen:gap-2">
-        {/* Left Side (Video/Carousel) */}
-        <div className="flex-1 md:w-3/5">
-          <Card className="h-full shadow-lg">
-            <CardContent className="p-0 h-full">
-              <Carousel 
-                className="w-full h-full" 
-                plugins={[Autoplay({ delay: 5000 })]} 
-                setApi={setApi}
-                opts={{ loop: true }}
-              >
-                <CarouselContent className="h-full">
-                  {adImages.map((ad) => (
-                    <CarouselItem key={ad.id} className="h-full">
-                      <div className="relative h-full w-full">
-                        <Image
-                          src={ad.imageUrl}
-                          alt={ad.description}
-                          fill
-                          className="object-cover rounded-lg"
-                        />
-                      </div>
+      <main className="flex-grow relative p-4 fullscreen:p-2">
+        <Carousel
+            className="absolute inset-0 w-full h-full"
+            plugins={[Autoplay({ delay: 5000 })]}
+            setApi={setApi}
+            opts={{ loop: true }}
+        >
+            <CarouselContent className="h-full -ml-0">
+                {adImages.map((ad) => (
+                    <CarouselItem key={ad.id} className="h-full pl-0">
+                        <div className="relative h-full w-full">
+                            <Image
+                                src={ad.imageUrl}
+                                alt={ad.description}
+                                fill
+                                className="object-cover rounded-lg"
+                            />
+                        </div>
                     </CarouselItem>
-                  ))}
-                  { adImages.length === 0 && (
-                    <CarouselItem className="h-full flex items-center justify-center bg-muted rounded-lg">
+                ))}
+                {adImages.length === 0 && (
+                    <CarouselItem className="h-full flex items-center justify-center bg-muted rounded-lg pl-0">
                         <p className="text-muted-foreground">Tidak ada iklan untuk ditampilkan.</p>
                     </CarouselItem>
-                  )}
-                </CarouselContent>
-              </Carousel>
-            </CardContent>
-          </Card>
+                )}
+            </CarouselContent>
+        </Carousel>
+
+        <div className="absolute bottom-0 left-0 right-0 p-4 fullscreen:p-2">
+            <div className="grid grid-cols-3 gap-4 fullscreen:gap-2">
+                {/* Left Side (Last Served) */}
+                <div className="col-span-1">
+                    <Card className="bg-white/80 dark:bg-black/70 backdrop-blur-sm shadow-xl h-full">
+                        <CardContent className="p-4 h-full">
+                            <h2 className="text-xl font-bold text-center mb-2">Antrian Terakhir</h2>
+                            <div className="grid grid-cols-2 gap-2 h-[calc(100%-2rem)]">
+                                {(state?.served.slice(-4).reverse() || []).map((ticket) => (
+                                <Card key={ticket.id} className="shadow-lg">
+                                    <CardContent className="flex flex-col items-center justify-center h-full p-2">
+                                    <p className="text-xl md:text-3xl font-bold">{ticket.id}</p>
+                                    <p className="text-xs md:text-sm text-muted-foreground">di {ticket.servedByCounter}</p>
+                                    </CardContent>
+                                </Card>
+                                ))}
+                                {Array.from({ length: Math.max(0, 4 - (state?.served.length || 0)) }).map((_, index) => (
+                                <Card key={`placeholder-${index}`} className="shadow-lg bg-muted/50 flex items-center justify-center">
+                                    <CardContent className="p-2">
+                                        <p className="text-muted-foreground text-xs md:text-sm">Menunggu...</p>
+                                    </CardContent>
+                                </Card>
+                                ))}
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+                {/* Right Side (Currently Serving) */}
+                <div className="col-span-2">
+                    <Card className="flex flex-col items-center justify-center text-center bg-primary/90 dark:bg-primary/80 backdrop-blur-sm text-primary-foreground shadow-2xl h-full">
+                        <CardContent className="p-6">
+                            <p className="text-2xl md:text-4xl font-semibold tracking-wider">NOMOR ANTRIAN</p>
+                            <p className="text-7xl md:text-9xl font-bold leading-none my-2 md:my-4">
+                                {state?.serving?.id || '----'}
+                            </p>
+                            <p className="text-2xl md:text-4xl font-semibold">
+                                DI <span className="font-bold">{state?.serving && state?.counters ? (state.counters.find(c => c.id === state.serving.servedByCounter)?.name || state.serving.servedByCounter) : '----'}</span>
+                            </p>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
         </div>
 
-        {/* Right Side (Queue Info) */}
-        <div className="flex-1 md:w-2/5 flex flex-col gap-4 fullscreen:gap-2">
-          {/* Currently Serving */}
-          <Card className="flex-grow flex flex-col items-center justify-center text-center bg-primary text-primary-foreground shadow-xl">
-            <CardContent className="p-6">
-              <p className="text-2xl font-semibold tracking-wider">NOMOR ANTRIAN</p>
-              <p className="text-9xl font-bold leading-none my-4">
-                {state?.serving?.id || '----'}
-              </p>
-              <p className="text-2xl font-semibold">
-                DI <span className="font-bold">{state?.serving && state?.counters ? (state.counters.find(c => c.id === state.serving.servedByCounter)?.name || state.serving.servedByCounter) : '----'}</span>
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Last Served Grid */}
-          <div className="grid grid-cols-2 gap-4 fullscreen:gap-2 h-1/2">
-            {(state?.served.slice(-4).reverse() || []).map((ticket) => (
-              <Card key={ticket.id} className="shadow-lg">
-                <CardContent className="flex flex-col items-center justify-center h-full p-2">
-                  <p className="text-3xl font-bold">{ticket.id}</p>
-                  <p className="text-sm text-muted-foreground">di {ticket.servedByCounter}</p>
-                </CardContent>
-              </Card>
-            ))}
-            {/* Fill empty slots */}
-            {Array.from({ length: Math.max(0, 4 - (state?.served.length || 0)) }).map((_, index) => (
-              <Card key={`placeholder-${index}`} className="shadow-lg bg-muted flex items-center justify-center">
-                 <CardContent className="p-4">
-                    <p className="text-muted-foreground text-sm">Menunggu...</p>
-                 </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
       </main>
 
       {/* Footer */}
