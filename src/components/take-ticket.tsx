@@ -60,27 +60,46 @@ export default function TakeTicket() {
       {/* This is the printable area */}
       {generatedTicket && (
         <div className="printable-area">
-          <Card className="w-80 text-center border-4 border-dashed border-foreground flex flex-col h-auto">
-            <CardHeader className="items-center">
-              {corporateLogoUrl && <Image src={corporateLogoUrl} alt="Corporate Logo" width={120} height={50} className="object-contain mb-2"/>}
-              <CardDescription>Nomor Antrian Anda</CardDescription>
-            </CardHeader>
-            <CardContent className="flex-grow">
-              <p className="text-8xl font-bold">{generatedTicket.id}</p>
-            </CardContent>
-            <CardFooter className="flex-col text-sm text-muted-foreground mt-auto">
-                <p className='mb-4'>Harap tunggu nomor Anda dipanggil.</p>
-                <p className="text-xs mb-1">Supported by:</p>
-                {sponsorLogoUrl && <Image src={sponsorLogoUrl} alt="Sponsor Logo" width={100} height={35} className="object-contain"/>}
-                <p className='font-bold' style={{ color: 'hsl(var(--destructive))' }}>
-                  Universitas Mahakarya Asia
-                </p>
-                <Link href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-xs font-semibold hover:underline" style={{ color: 'hsl(var(--destructive))' }}>
-                  www.unmaha.ac.id
-                </Link>
-                <p className="text-xs mt-2">{new Date(generatedTicket.timestamp).toLocaleString()}</p>
-            </CardFooter>
-          </Card>
+            <div className="w-80 border-2 border-dashed border-black p-4 bg-white text-black flex flex-col items-center text-center gap-4">
+                {corporateLogoUrl && (
+                    <Image 
+                        src={corporateLogoUrl} 
+                        alt="Corporate Logo" 
+                        width={150} 
+                        height={60} 
+                        className="object-contain"
+                    />
+                )}
+                
+                <div className="my-4">
+                    <p className="text-lg">Nomor Antrian Anda</p>
+                    <p className="text-8xl font-bold tracking-wider">{generatedTicket.id}</p>
+                </div>
+
+                <div className="border-t border-dashed border-black w-full my-2"></div>
+                
+                <p>Harap tunggu nomor Anda dipanggil.</p>
+                <p className="text-xs">{new Date(generatedTicket.timestamp).toLocaleString('id-ID')}</p>
+
+                <div className="mt-auto pt-4 flex flex-col items-center gap-1">
+                    <p className="text-xs font-semibold">Supported by:</p>
+                    {sponsorLogoUrl && (
+                        <Image 
+                            src={sponsorLogoUrl} 
+                            alt="Sponsor Logo" 
+                            width={100} 
+                            height={40} 
+                            className="object-contain"
+                        />
+                    )}
+                    <p className='font-bold text-red-600'>
+                        Universitas Mahakarya Asia
+                    </p>
+                    <a href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold hover:underline text-red-600">
+                        www.unmaha.ac.id
+                    </a>
+                </div>
+            </div>
         </div>
       )}
 

@@ -6,26 +6,34 @@
 @layer base {
   .printable-area {
     display: none;
+    visibility: hidden;
   }
 }
 
 @media print {
-  body.printing-ticket .printable-area {
-    display: flex !important;
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    justify-content: center;
-    align-items: center;
-    visibility: visible;
+  /* Hide everything by default */
+  body.printing-ticket > *, body.printing-report > * {
+    display: none !important;
+    visibility: hidden !important;
   }
 
-  body.printing-ticket > *:not(.printable-area) {
-    display: none !important;
+  /* Show ONLY the ticket area when printing a ticket */
+  body.printing-ticket .printable-area {
+    display: flex !important;
+    visibility: visible !important;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+    background-color: white; /* Ensure background is white */
+    -webkit-print-color-adjust: exact; /* For Chrome */
+    color-adjust: exact; /* Standard */
   }
-  
+
+   /* Show ONLY the report area when printing a report */
   body.printing-report #printable-report-container {
     display: block !important;
     visibility: visible !important;
@@ -35,10 +43,6 @@
     width: 100%;
     padding: 1rem;
     margin: 0;
-  }
-
-  body.printing-report > *:not(#printable-report-container) {
-     display: none !important;
   }
 
   .print-hide {
