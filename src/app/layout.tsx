@@ -1,23 +1,50 @@
 
-import type { Metadata } from 'next';
+'use client';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/layout/header';
 import { TicketPrintArea } from '@/components/ticket-print-area';
+import { useEffect, useState } from 'react';
 
-export const metadata: Metadata = {
-  title: 'QueueCaller',
-  description: 'A modern queue management system.',
-};
+const INSTANCE_NAME_KEY = 'instanceName';
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [instanceName, setInstanceName] = useState('QueueCaller');
+
+  useEffect(() => {
+    const updateTitle = () => {
+      const savedInstanceName = localStorage.getItem(INSTANCE_NAME_KEY);
+      const newName = savedInstanceName || 'QueueCaller';
+      setInstanceName(newName);
+      document.title = newName;
+    };
+
+    updateTitle();
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === INSTANCE_NAME_KEY) {
+        updateTitle();
+      }
+    });
+
+    return () => {
+       window.removeEventListener('storage', (e) => {
+        if (e.key === INSTANCE_NAME_KEY) {
+          updateTitle();
+        }
+      });
+    }
+  }, []);
+
   return (
     <html lang="en" className="h-full">
       <head>
+        <title>{instanceName}</title>
+        <meta name="description" content={`${instanceName} - A modern queue management system.`} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

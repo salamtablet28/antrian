@@ -15,6 +15,7 @@ import { PlusCircle, Trash2 } from 'lucide-react';
 const CORPORATE_LOGO_KEY = 'corporateLogo';
 const SPONSOR_LOGO_KEY = 'sponsorLogo';
 const COUNTERS_STORAGE_KEY = 'countersList';
+const INSTANCE_NAME_KEY = 'instanceName';
 
 const defaultCounters: Counter[] = [
     { id: 1, name: 'Loket 1' },
@@ -27,6 +28,7 @@ export default function SettingsPage() {
   const { toast } = useToast();
   const [corporateLogo, setCorporateLogo] = useState<string>('');
   const [sponsorLogo, setSponsorLogo] = useState<string>('');
+  const [instanceName, setInstanceName] = useState('QueueCaller');
   const [corporateLogoPreview, setCorporateLogoPreview] = useState<string>('');
   const [sponsorLogoPreview, setSponsorLogoPreview] = useState<string>('');
 
@@ -37,6 +39,7 @@ export default function SettingsPage() {
     const savedCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
     const savedSponsorLogo = localStorage.getItem(SPONSOR_LOGO_KEY);
     const savedCounters = localStorage.getItem(COUNTERS_STORAGE_KEY);
+    const savedInstanceName = localStorage.getItem(INSTANCE_NAME_KEY);
 
     const initialCorporate = savedCorporateLogo || PlaceHolderImages.find(p => p.id === 'corporate-logo')?.imageUrl || '';
     const initialSponsor = savedSponsorLogo || PlaceHolderImages.find(p => p.id === 'unmaha-logo')?.imageUrl || '';
@@ -45,6 +48,7 @@ export default function SettingsPage() {
     setCorporateLogoPreview(initialCorporate);
     setSponsorLogo(initialSponsor);
     setSponsorLogoPreview(initialSponsor);
+    setInstanceName(savedInstanceName || 'QueueCaller');
 
     if (savedCounters) {
         setCounters(JSON.parse(savedCounters));
@@ -91,12 +95,14 @@ export default function SettingsPage() {
     localStorage.setItem(CORPORATE_LOGO_KEY, corporateLogo);
     localStorage.setItem(SPONSOR_LOGO_KEY, sponsorLogo);
     localStorage.setItem(COUNTERS_STORAGE_KEY, JSON.stringify(counters));
+    localStorage.setItem(INSTANCE_NAME_KEY, instanceName);
     toast({
       title: 'Pengaturan Disimpan!',
-      description: 'Logo dan daftar loket telah berhasil diperbarui.',
+      description: 'Pengaturan umum telah berhasil diperbarui.',
     });
     // This will trigger the useEffect in useQueueStore to update the state
     window.dispatchEvent(new StorageEvent('storage', { key: COUNTERS_STORAGE_KEY, newValue: JSON.stringify(counters) }));
+    window.dispatchEvent(new StorageEvent('storage', { key: INSTANCE_NAME_KEY, newValue: instanceName }));
   };
 
   return (
@@ -108,12 +114,22 @@ export default function SettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Kustomisasi Logo</CardTitle>
-          <CardDescription>Ubah logo perusahaan dan sponsor yang ditampilkan di layar.</CardDescription>
+          <CardTitle>Branding Instansi</CardTitle>
+          <CardDescription>Ubah nama instansi dan logo yang ditampilkan di seluruh aplikasi.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
           <div className="grid gap-4">
-            <Label htmlFor="corporate-logo-input">Logo Perusahaan</Label>
+            <Label htmlFor="instance-name">Nama Instansi</Label>
+            <Input 
+                id="instance-name"
+                value={instanceName}
+                onChange={(e) => setInstanceName(e.target.value)}
+                placeholder="Masukkan nama instansi Anda"
+            />
+          </div>
+
+          <div className="grid gap-4">
+            <Label htmlFor="corporate-logo-input">Logo Utama</Label>
             <Input id="corporate-logo-input" type="file" accept="image/*" onChange={(e) => handleFileChange(e, setCorporateLogoPreview, setCorporateLogo)} />
             {corporateLogoPreview && (
               <div className="mt-4 p-4 border rounded-md bg-muted/50 w-fit">
@@ -124,7 +140,7 @@ export default function SettingsPage() {
           </div>
 
           <div className="grid gap-4">
-            <Label htmlFor="sponsor-logo-input">Logo Sponsor</Label>
+            <Label htmlFor="sponsor-logo-input">Logo Tambahan/Sponsor</Label>
             <Input id="sponsor-logo-input" type="file" accept="image/*" onChange={(e) => handleFileChange(e, setSponsorLogoPreview, setSponsorLogo)} />
             {sponsorLogoPreview && (
               <div className="mt-4 p-4 border rounded-md bg-muted/50 w-fit">

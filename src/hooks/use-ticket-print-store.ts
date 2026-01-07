@@ -1,12 +1,12 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import type { Ad, Ticket } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const CORPORATE_LOGO_KEY = 'corporateLogo';
-const SPONSOR_LOGO_KEY = 'sponsorLogo';
+const INSTANCE_NAME_KEY = 'instanceName';
 const ADS_STORAGE_KEY = 'carouselAds';
 
 type TicketPrintState = {
@@ -14,7 +14,7 @@ type TicketPrintState = {
   setTicketToPrint: (ticket: Ticket | null) => void;
   printTicket: () => void;
   corporateLogoUrl: string;
-  sponsorLogoUrl: string;
+  instanceName: string;
   adImageUrl: string | null;
 };
 
@@ -22,7 +22,7 @@ type TicketPrintState = {
 export const useTicketPrintStore = (() => {
   let ticketToPrint: Ticket | null = null;
   let corporateLogoUrl = '';
-  let sponsorLogoUrl = '';
+  let instanceName = 'QueueCaller';
   let adImageUrl: string | null = null;
 
   const listeners = new Set<(state: Omit<TicketPrintState, 'setTicketToPrint' | 'printTicket'>) => void>();
@@ -35,9 +35,9 @@ export const useTicketPrintStore = (() => {
   const loadAssets = () => {
      if (typeof window !== 'undefined') {
         const savedCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
-        const savedSponsorLogo = localStorage.getItem(SPONSOR_LOGO_KEY);
+        const savedInstanceName = localStorage.getItem(INSTANCE_NAME_KEY);
         corporateLogoUrl = savedCorporateLogo || PlaceHolderImages.find(p => p.id === 'corporate-logo')?.imageUrl || '';
-        sponsorLogoUrl = savedSponsorLogo || PlaceHolderImages.find(p => p.id === 'unmaha-logo')?.imageUrl || '';
+        instanceName = savedInstanceName || 'QueueCaller';
         
         try {
             const savedAdsRaw = localStorage.getItem(ADS_STORAGE_KEY);
@@ -59,7 +59,7 @@ export const useTicketPrintStore = (() => {
   const notifyListeners = () => {
     loadAssets();
     for (const listener of listeners) {
-      listener({ ticketToPrint, corporateLogoUrl, sponsorLogoUrl, adImageUrl });
+      listener({ ticketToPrint, corporateLogoUrl, instanceName, adImageUrl });
     }
   };
 
@@ -71,13 +71,13 @@ export const useTicketPrintStore = (() => {
 
   // The actual hook that components will use
   return function useTicketPrintStore(): TicketPrintState {
-    const [state, setState] = useState({ ticketToPrint, corporateLogoUrl, sponsorLogoUrl, adImageUrl });
+    const [state, setState] = useState({ ticketToPrint, corporateLogoUrl, instanceName, adImageUrl });
 
     useEffect(() => {
       // Initial load of assets when component mounts
       loadAssets();
       // Set initial state
-      setState({ ticketToPrint, corporateLogoUrl, sponsorLogoUrl, adImageUrl });
+      setState({ ticketToPrint, corporateLogoUrl, instanceName, adImageUrl });
 
       const listener = (newState: Omit<TicketPrintState, 'setTicketToPrint' | 'printTicket'>) => {
         setState(newState);
@@ -86,7 +86,7 @@ export const useTicketPrintStore = (() => {
       listeners.add(listener);
 
       const handleStorageChange = (e: StorageEvent) => {
-        if (e.key === ADS_STORAGE_KEY) {
+        if (e.key === ADS_STORAGE_KEY || e.key === INSTANCE_NAME_KEY || e.key === CORPORATE_LOGO_KEY) {
             loadAssets();
             notifyListeners();
         }

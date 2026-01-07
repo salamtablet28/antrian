@@ -2,11 +2,10 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
 import { useTicketPrintStore } from '@/hooks/use-ticket-print-store';
 
 export function TicketPrintArea() {
-    const { ticketToPrint, corporateLogoUrl } = useTicketPrintStore();
+    const { ticketToPrint, corporateLogoUrl, instanceName } = useTicketPrintStore();
 
     if (!ticketToPrint) {
         return null; 
@@ -30,24 +29,20 @@ export function TicketPrintArea() {
                         />
                     )}
                 </div>
+
+                <p className="text-sm font-bold">{instanceName}</p>
                 
                 <div className="flex flex-col items-center justify-center w-full my-2 border-y border-dashed border-black py-3">
                     <p className="text-sm">Nomor Antrian Anda</p>
                     <p className="text-6xl font-bold my-2">
                         {ticketToPrint.id}
                     </p>
-                    <p className="text-sm font-semibold">Harap tunggu nomor Anda dipanggil.</p>
+                    <p className="text-xs font-semibold">Harap tunggu nomor Anda dipanggil.</p>
                 </div>
 
                 <div className="flex flex-col items-center gap-1 flex-shrink-0 mt-2">
-                    <p className="text-[10px] font-semibold">Didukung oleh:</p>
-                    <p className='font-bold text-[11px] text-[#E62828]'>
-                        Universitas Mahakarya Asia
-                    </p>
-                    <Link href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-[10px] font-semibold text-[#E62828]">
-                        www.unmaha.ac.id
-                    </Link>
                     <p className="text-[10px] pt-1">{new Date(ticketToPrint.timestamp).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'medium' })}</p>
+                    <p className="text-[10px] font-semibold mt-2">Terima kasih atas kunjungan Anda.</p>
                 </div>
             </div>
         </div>
