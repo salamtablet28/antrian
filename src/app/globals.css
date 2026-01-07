@@ -11,14 +11,13 @@
     display: none !important;
   }
 
-  .printable-area, #printable-report-container {
-    display: none; /* Hide by default */
+  /* Ensure the main content is hidden when printing a ticket, but visible for a report */
+  body.printing-ticket #printable-report-container {
+    display: none !important;
   }
 
-  body.printing-ticket .printable-area {
-    display: flex !important;
-    justify-content: center;
-    align-items: center;
+  .printable-area, #printable-report-container {
+    visibility: hidden;
     position: absolute;
     left: 0;
     top: 0;
@@ -28,12 +27,16 @@
     margin: 0;
   }
 
+  body.printing-ticket .printable-area {
+    visibility: visible !important;
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+  }
+
   body.printing-report #printable-report-container {
+    visibility: visible !important;
     display: block !important;
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
   }
 
   .print-hide {
