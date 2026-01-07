@@ -126,7 +126,7 @@ export default function Display() {
     }
   };
 
-  if (!isMounted || !adImages || corporateLogo === null || sponsorLogo === null) {
+  if (!isMounted || adImages === null || corporateLogo === null || sponsorLogo === null) {
       return (
       <div className="flex flex-col h-full bg-background fullscreen:bg-background gap-4 p-4">
         <header className="flex items-center justify-between p-4 bg-card text-card-foreground shadow-md fullscreen:rounded-lg">
@@ -224,30 +224,24 @@ export default function Display() {
             </CardContent>
           </Card>
 
-          {/* Ad Images Grid */}
+          {/* Last Served Grid */}
           <div className="grid grid-cols-2 gap-4 fullscreen:gap-2 h-1/2">
-             {adImages.slice(0, 4).map((ad) => (
-                <Card key={ad.id} className="shadow-lg overflow-hidden">
-                    <CardContent className="p-0 h-full">
-                        <div className="relative w-full h-full">
-                            <Image
-                                src={ad.imageUrl}
-                                alt={ad.description}
-                                fill
-                                className="object-cover"
-                            />
-                        </div>
-                    </CardContent>
-                </Card>
-             ))}
-             {/* Fill empty slots if less than 4 ads */}
-             {Array.from({ length: Math.max(0, 4 - adImages.length) }).map((_, index) => (
-                <Card key={`placeholder-${index}`} className="shadow-lg bg-muted flex items-center justify-center">
-                    <CardContent className="p-4">
-                        <p className="text-muted-foreground text-sm">Slot Iklan</p>
-                    </CardContent>
-                </Card>
-             ))}
+            {(state?.served.slice(-4).reverse() || []).map((ticket) => (
+              <Card key={ticket.id} className="shadow-lg">
+                <CardContent className="flex flex-col items-center justify-center h-full p-2">
+                  <p className="text-3xl font-bold">{ticket.id}</p>
+                  <p className="text-sm text-muted-foreground">di {ticket.servedByCounter}</p>
+                </CardContent>
+              </Card>
+            ))}
+            {/* Fill empty slots */}
+            {Array.from({ length: Math.max(0, 4 - (state?.served.length || 0)) }).map((_, index) => (
+              <Card key={`placeholder-${index}`} className="shadow-lg bg-muted flex items-center justify-center">
+                 <CardContent className="p-4">
+                    <p className="text-muted-foreground text-sm">Menunggu...</p>
+                 </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
       </main>
