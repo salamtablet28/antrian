@@ -11,13 +11,12 @@
 }
 
 @media print {
-  /* Hide everything by default */
-  body.printing-ticket > *, body.printing-report > * {
+  body.printing-ticket > *, 
+  body.printing-report > * {
     display: none !important;
     visibility: hidden !important;
   }
 
-  /* Show ONLY the ticket area when printing a ticket */
   body.printing-ticket .printable-area {
     display: flex !important;
     visibility: visible !important;
@@ -28,12 +27,11 @@
     height: 100vh;
     justify-content: center;
     align-items: center;
-    background-color: white; /* Ensure background is white */
-    -webkit-print-color-adjust: exact; /* For Chrome */
-    color-adjust: exact; /* Standard */
+    background-color: white;
+    -webkit-print-color-adjust: exact;
+    color-adjust: exact;
   }
 
-   /* Show ONLY the report area when printing a report */
   body.printing-report #printable-report-container {
     display: block !important;
     visibility: visible !important;
@@ -41,7 +39,7 @@
     left: 0;
     top: 0;
     width: 100%;
-    padding: 1rem;
+    padding: 0;
     margin: 0;
   }
 

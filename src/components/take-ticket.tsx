@@ -60,44 +60,41 @@ export default function TakeTicket() {
       {/* This is the printable area */}
       {generatedTicket && (
         <div className="printable-area">
-            <div className="w-80 border-2 border-dashed border-black p-4 bg-white text-black flex flex-col items-center text-center gap-4">
+            <div className="w-[320px] h-[520px] border-2 border-dashed border-black p-6 bg-white text-black flex flex-col items-center text-center justify-between">
                 {corporateLogoUrl && (
                     <Image 
                         src={corporateLogoUrl} 
                         alt="Corporate Logo" 
-                        width={150} 
-                        height={60} 
+                        width={100} 
+                        height={100} 
                         className="object-contain"
                     />
                 )}
                 
-                <div className="my-4">
-                    <p className="text-lg">Nomor Antrian Anda</p>
-                    <p className="text-8xl font-bold tracking-wider">{generatedTicket.id}</p>
+                <div className="flex flex-col gap-2">
+                    <p className="text-lg" style={{color: 'hsl(210 29% 24%)'}}>Nomor Antrian Anda</p>
+                    <p className="text-8xl font-bold tracking-wider" style={{color: 'hsl(210 29% 24%)'}}>{generatedTicket.id}</p>
+                    <p className="text-base" style={{color: 'hsl(210 29% 24%)'}}>Harap tunggu nomor Anda dipanggil.</p>
                 </div>
 
-                <div className="border-t border-dashed border-black w-full my-2"></div>
-                
-                <p>Harap tunggu nomor Anda dipanggil.</p>
-                <p className="text-xs">{new Date(generatedTicket.timestamp).toLocaleString('id-ID')}</p>
-
-                <div className="mt-auto pt-4 flex flex-col items-center gap-1">
-                    <p className="text-xs font-semibold">Supported by:</p>
+                <div className="flex flex-col items-center gap-2">
+                    <p className="text-xs font-semibold" style={{color: 'hsl(210 29% 24%)'}}>Supported by:</p>
                     {sponsorLogoUrl && (
                         <Image 
                             src={sponsorLogoUrl} 
                             alt="Sponsor Logo" 
-                            width={100} 
+                            width={120} 
                             height={40} 
                             className="object-contain"
                         />
                     )}
-                    <p className='font-bold text-red-600'>
+                    <p className='font-bold' style={{ color: 'hsl(var(--destructive))' }}>
                         Universitas Mahakarya Asia
                     </p>
-                    <a href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold hover:underline text-red-600">
+                    <Link href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold hover:underline" style={{ color: 'hsl(var(--destructive))' }}>
                         www.unmaha.ac.id
-                    </a>
+                    </Link>
+                     <p className="text-xs pt-2" style={{color: 'hsl(210 29% 24%)'}}>{new Date(generatedTicket.timestamp).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'medium' })}</p>
                 </div>
             </div>
         </div>
