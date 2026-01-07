@@ -6,16 +6,15 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
-import { Ticket, LayoutDashboard, MonitorPlay, LogIn, LogOut, Settings, BarChart3, Image } from 'lucide-react';
+import { Ticket, LayoutDashboard, LogIn, LogOut, Settings, BarChart3, Image as ImageIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 const navLinks = [
   { href: '/', label: 'Get Ticket', icon: Ticket, public: true },
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, public: false },
-  { href: '/display', label: 'Display', icon: MonitorPlay, public: true },
   { href: '/dashboard/settings', label: 'Settings', icon: Settings, public: false },
   { href: '/dashboard/reports', label: 'Reports', icon: BarChart3, public: false },
-  { href: '/dashboard/ads', label: 'Iklan', icon: Image, public: false },
+  { href: '/dashboard/ads', label: 'Iklan', icon: ImageIcon, public: false },
 ];
 
 export default function Header() {
