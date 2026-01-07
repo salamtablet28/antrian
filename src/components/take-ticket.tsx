@@ -100,7 +100,7 @@ export default function TakeTicket() {
         </div>
       )}
 
-      <Card className="w-full max-w-md text-center shadow-lg">
+      <Card className="w-full max-w-md text-center shadow-lg print-hide">
         <CardHeader>
           <CardTitle className="text-3xl font-headline">Selamat Datang di QueueCaller</CardTitle>
           <CardDescription>Tekan tombol di bawah untuk mendapatkan nomor antrian Anda.</CardDescription>
@@ -129,7 +129,7 @@ export default function TakeTicket() {
         )}
       </Card>
       
-      <Card className="w-full max-w-md shadow-lg">
+      <Card className="w-full max-w-md shadow-lg print-hide">
         <CardHeader className="flex flex-row items-center justify-between">
             <div>
                 <CardTitle>Sedang Dilayani</CardTitle>

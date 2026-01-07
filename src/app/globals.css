@@ -11,25 +11,9 @@
 }
 
 @media print {
-  body.printing-ticket > *, 
   body.printing-report > * {
     display: none !important;
     visibility: hidden !important;
-  }
-
-  body.printing-ticket .printable-area {
-    display: flex !important;
-    visibility: visible !important;
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 100vw;
-    height: 100vh;
-    justify-content: center;
-    align-items: center;
-    background-color: white;
-    -webkit-print-color-adjust: exact;
-    color-adjust: exact;
   }
 
   body.printing-report #printable-report-container {
@@ -45,6 +29,26 @@
 
   .print-hide {
     display: none !important;
+  }
+  
+  body.printing-ticket > * {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  
+  body.printing-ticket .printable-area {
+    display: flex !important;
+    visibility: visible !important;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+    background-color: white;
+    -webkit-print-color-adjust: exact;
+    color-adjust: exact;
   }
 }
 
