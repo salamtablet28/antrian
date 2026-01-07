@@ -53,7 +53,8 @@ export default function Display() {
         }
       } catch (e) {
           console.error("Failed to load ads", e);
-          setAdImages(PlaceHolderImages.filter(p => p.id.startsWith('ad-')));
+          const defaultAds = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
+          setAdImages(defaultAds);
       }
       
       // Corporate Logo
@@ -91,8 +92,8 @@ export default function Display() {
   }, [isMounted]);
 
   useEffect(() => {
-    if (state?.serving?.id) {
-        const counterName = state.counters?.find(c => c.id === state.counter)?.name || `Loket ${state.counter}`;
+    if (state?.serving?.id && state?.counters) {
+        const counterName = state.counters.find(c => c.id === state.counter)?.name || `Loket ${state.counter}`;
         const textToSpeak = `Nomor antrian, ${state.serving.id.replace(/-/g, ' ')}, di ${counterName}`;
         try {
             const utterance = new SpeechSynthesisUtterance(textToSpeak);
@@ -223,19 +224,30 @@ export default function Display() {
             </CardContent>
           </Card>
 
-          {/* Waiting List */}
+          {/* Ad Images Grid */}
           <div className="grid grid-cols-2 gap-4 fullscreen:gap-2 h-1/2">
-             {state?.counters?.slice(0, 4).map((counter) => {
-                 const servedTicket = state.served.slice().reverse().find(t => t.servedByCounter === counter.name);
-                 return (
-                    <Card key={counter.id} className="flex flex-col items-center justify-center text-center shadow-lg">
-                        <CardContent className="p-4">
-                        <p className="text-5xl font-bold text-muted-foreground">{servedTicket?.id || '...'}</p>
-                        <p className="font-bold mt-2">{counter.name}</p>
-                        </CardContent>
-                    </Card>
-                 )
-             })}
+             {adImages.slice(0, 4).map((ad) => (
+                <Card key={ad.id} className="shadow-lg overflow-hidden">
+                    <CardContent className="p-0 h-full">
+                        <div className="relative w-full h-full">
+                            <Image
+                                src={ad.imageUrl}
+                                alt={ad.description}
+                                fill
+                                className="object-cover"
+                            />
+                        </div>
+                    </CardContent>
+                </Card>
+             ))}
+             {/* Fill empty slots if less than 4 ads */}
+             {Array.from({ length: Math.max(0, 4 - adImages.length) }).map((_, index) => (
+                <Card key={`placeholder-${index}`} className="shadow-lg bg-muted flex items-center justify-center">
+                    <CardContent className="p-4">
+                        <p className="text-muted-foreground text-sm">Slot Iklan</p>
+                    </CardContent>
+                </Card>
+             ))}
           </div>
         </div>
       </main>
