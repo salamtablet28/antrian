@@ -8,9 +8,10 @@ import { useTicketPrintStore } from '@/hooks/use-ticket-print-store';
 export function TicketPrintArea() {
     const { ticketToPrint, corporateLogoUrl, sponsorLogoUrl } = useTicketPrintStore();
 
-    // The component is always in the DOM in layout.tsx, but the printable-area div is only rendered when there is a ticket.
+    // The component is always in the DOM in layout.tsx, but is hidden by default with CSS.
+    // It's made visible only during printing.
     if (!ticketToPrint) {
-        return null;
+        return null; // Don't render anything if there's no ticket to print yet.
     }
 
     return (

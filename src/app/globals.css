@@ -46,6 +46,11 @@
   }
 }
 
+/* Add this new rule to hide the printable area by default */
+.printable-area {
+  display: none !important;
+}
+
 
 @layer base {
   :root {
