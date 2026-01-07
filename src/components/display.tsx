@@ -12,6 +12,7 @@ import { Skeleton } from './ui/skeleton';
 
 const CORPORATE_LOGO_KEY = 'corporateLogo';
 const SPONSOR_LOGO_KEY = 'sponsorLogo';
+const INSTANCE_NAME_KEY = 'instanceName';
 
 export default function Display() {
   const { state } = useQueueStore();
@@ -20,6 +21,7 @@ export default function Display() {
 
   const [corporateLogo, setCorporateLogo] = useState<string | null>(null);
   const [sponsorLogo, setSponsorLogo] = useState<string | null>(null);
+  const [instanceName, setInstanceName] = useState('QueueCaller');
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -44,6 +46,15 @@ export default function Display() {
         console.error("Failed to load sponsor logo", e);
         setSponsorLogo(PlaceHolderImages.find(p => p.id === 'unmaha-logo')?.imageUrl || '');
       }
+
+      // Instance Name
+       try {
+        const savedInstanceName = localStorage.getItem(INSTANCE_NAME_KEY);
+        setInstanceName(savedInstanceName || 'QueueCaller');
+      } catch(e) {
+        console.error("Failed to load instance name", e);
+        setInstanceName('QueueCaller');
+      }
     };
 
   useEffect(() => {
@@ -53,7 +64,7 @@ export default function Display() {
 
     // Listen for storage changes to update UI in real-time
     const handleStorageChange = (e: StorageEvent) => {
-        if (e.key === CORPORATE_LOGO_KEY || e.key === SPONSOR_LOGO_KEY) {
+        if (e.key === CORPORATE_LOGO_KEY || e.key === SPONSOR_LOGO_KEY || e.key === INSTANCE_NAME_KEY) {
             loadDisplayData();
         }
     };
@@ -128,7 +139,8 @@ export default function Display() {
       {/* Header */}
       <header className="flex items-center justify-between p-4 bg-card text-card-foreground shadow-md fullscreen:rounded-lg fullscreen:m-2">
         <div className="flex items-center gap-4">
-            {corporateLogo && <Image src={corporateLogo} alt="Corporate Logo" width={150} height={40} className="object-contain" />}
+            {corporateLogo && <Image src={corporateLogo} alt="Corporate Logo" width={150} height={40} className="object-contain h-10" />}
+            <p className="text-xl font-bold hidden md:block">{instanceName}</p>
         </div>
         <div className="text-right">
           <h1 className="text-xl font-bold">Antrian Pelayanan</h1>
@@ -137,7 +149,7 @@ export default function Display() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow flex flex-col gap-4 p-4 fullscreen:p-2">
+      <main className="flex-grow flex flex-col gap-4 p-4 fullscreen:p-2 fullscreen:overflow-hidden">
         {/* Currently Serving */}
         <Card className="flex flex-col items-center justify-center text-center bg-primary text-primary-foreground shadow-xl flex-grow">
             <CardHeader className="w-full pt-6 pb-2">
