@@ -38,8 +38,12 @@ export default function Dashboard() {
   };
 
   const handleCallNext = async () => {
-    await callNext();
-    // The voice call is now handled by the display page useEffect
+    const calledTicket = await callNext();
+     if (calledTicket && state?.counters) {
+        const counterName = state.counters.find(c => c.id === calledTicket.servedByCounter)?.name || calledTicket.servedByCounter;
+        const textToSpeak = `Nomor antrian, ${calledTicket.id.replace(/-/g, ' ')}, di ${counterName}`;
+        speak(textToSpeak);
+    }
   };
 
   const handleRecall = () => {
