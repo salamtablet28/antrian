@@ -45,7 +45,7 @@ export default function Display() {
       // Ads
       try {
         const savedAdsRaw = localStorage.getItem(ADS_STORAGE_KEY);
-        if (savedAdsRaw) {
+        if (savedAdsRaw && savedAdsRaw !== 'undefined') {
           setAdImages(JSON.parse(savedAdsRaw));
         } else {
           const defaultAds = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
@@ -253,7 +253,3 @@ export default function Display() {
     </div>
   );
 }
-
-    
-
-    
