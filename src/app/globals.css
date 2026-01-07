@@ -4,31 +4,32 @@
 @tailwind utilities;
 
 @media print {
-  /* Hide everything on the page by default when printing */
-  body > * {
+  body.printing-ticket > *:not(.printable-area) {
     display: none !important;
   }
 
-  /* When printing a ticket, only show the printable area and its content */
+  .printable-area {
+    display: none; /* Hide by default */
+  }
+
   body.printing-ticket .printable-area {
-    display: flex !important; /* Use flex to control alignment */
+    display: flex !important;
     justify-content: center;
     align-items: center;
-    position: fixed; /* Use fixed positioning to remove from normal flow */
+    position: fixed;
     top: 0;
     left: 0;
     width: 100vw;
     height: 100vh;
     padding: 0;
     margin: 0;
-    background-color: white; /* Ensure background is white */
+    background-color: white;
   }
   
   body.printing-ticket .printable-area * {
-      display: block !important; /* Make sure children are visible */
+      display: block !important;
   }
 
-  /* When printing a report, only show the report container */
   body.printing-report #printable-report-container {
     display: block !important;
     position: absolute;
