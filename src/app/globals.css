@@ -4,39 +4,37 @@
 @tailwind utilities;
 
 @media print {
-  body.printing-ticket > *:not(.printable-area) {
-    display: none !important;
-  }
-  body.printing-report > *:not(#printable-report-container) {
-    display: none !important;
-  }
-
-  /* Ensure the main content is hidden when printing a ticket, but visible for a report */
-  body.printing-ticket #printable-report-container {
+  /* Hide everything on the page by default when printing */
+  body > * {
     display: none !important;
   }
 
-  .printable-area, #printable-report-container {
-    visibility: hidden;
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    margin: 0;
-  }
-
+  /* When printing a ticket, only show the printable area and its content */
   body.printing-ticket .printable-area {
-    visibility: visible !important;
-    display: flex !important;
+    display: flex !important; /* Use flex to control alignment */
     justify-content: center;
     align-items: center;
+    position: fixed; /* Use fixed positioning to remove from normal flow */
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    padding: 0;
+    margin: 0;
+    background-color: white; /* Ensure background is white */
+  }
+  
+  body.printing-ticket .printable-area * {
+      display: block !important; /* Make sure children are visible */
   }
 
+  /* When printing a report, only show the report container */
   body.printing-report #printable-report-container {
-    visibility: visible !important;
     display: block !important;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
   }
 
   .print-hide {
