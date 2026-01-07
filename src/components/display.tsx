@@ -3,33 +3,22 @@
 
 import { useQueueStore } from '@/hooks/use-queue-store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  type CarouselApi,
-} from '@/components/ui/carousel';
-import Autoplay from "embla-carousel-autoplay";
 import { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import { Button } from './ui/button';
 import { Expand, Minimize } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import type { Ad } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
 import { AnimatePresence, motion } from 'framer-motion';
 
-const ADS_STORAGE_KEY = 'carouselAds';
 const CORPORATE_LOGO_KEY = 'corporateLogo';
 const SPONSOR_LOGO_KEY = 'sponsorLogo';
 
 export default function Display() {
   const { state } = useQueueStore();
-  const [api, setApi] = useState<CarouselApi>();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const mainRef = useRef<HTMLElement | null>(null);
 
-  const [adImages, setAdImages] = useState<Ad[]>([]);
   const [corporateLogo, setCorporateLogo] = useState<string | null>(null);
   const [sponsorLogo, setSponsorLogo] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(false);
@@ -39,24 +28,6 @@ export default function Display() {
   }, []);
 
   const loadDisplayData = () => {
-      // Ads
-      try {
-        const savedAdsRaw = localStorage.getItem(ADS_STORAGE_KEY);
-        if (savedAdsRaw && savedAdsRaw !== 'undefined' && savedAdsRaw !== 'null') {
-          const parsedAds = JSON.parse(savedAdsRaw);
-          if (Array.isArray(parsedAds) && parsedAds.length > 0) {
-            setAdImages(parsedAds);
-          } else {
-            setAdImages(PlaceHolderImages.filter(p => p.id.startsWith('ad-')));
-          }
-        } else {
-          setAdImages(PlaceHolderImages.filter(p => p.id.startsWith('ad-')));
-        }
-      } catch (e) {
-          console.error("Failed to load ads", e);
-          setAdImages(PlaceHolderImages.filter(p => p.id.startsWith('ad-')));
-      }
-      
       // Corporate Logo
        try {
         const savedCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
@@ -83,7 +54,7 @@ export default function Display() {
 
     // Listen for storage changes to update UI in real-time
     const handleStorageChange = (e: StorageEvent) => {
-        if (e.key === ADS_STORAGE_KEY || e.key === CORPORATE_LOGO_KEY || e.key === SPONSOR_LOGO_KEY) {
+        if (e.key === CORPORATE_LOGO_KEY || e.key === SPONSOR_LOGO_KEY) {
             loadDisplayData();
         }
     };
@@ -132,7 +103,7 @@ export default function Display() {
 
   const lastServedTickets = state?.served.slice(-4).reverse() || [];
 
-  if (!isMounted || corporateLogo === null || sponsorLogo === null) {
+  if (!isMounted || corporateLogo === null || sponsorLogo === null || !state || !state.counters) {
       return (
       <div className="flex flex-col h-full bg-background fullscreen:bg-background gap-4 p-4">
         <header className="flex items-center justify-between p-4 bg-card text-card-foreground shadow-md fullscreen:rounded-lg">
@@ -142,18 +113,13 @@ export default function Display() {
              <Skeleton className="h-4 w-40 mt-2" />
           </div>
         </header>
-        <main className="flex-grow flex flex-col md:flex-row gap-4">
-            <div className="flex-1 md:w-3/5">
-                <Skeleton className="h-full w-full rounded-lg" />
-            </div>
-            <div className="flex-1 md:w-2/5 flex flex-col gap-4">
-                <Skeleton className="flex-grow rounded-lg"/>
-                 <div className="grid grid-cols-2 gap-4 h-1/2">
-                    <Skeleton className="h-full w-full rounded-lg"/>
-                    <Skeleton className="h-full w-full rounded-lg"/>
-                    <Skeleton className="h-full w-full rounded-lg"/>
-                    <Skeleton className="h-full w-full rounded-lg"/>
-                 </div>
+        <main className="flex-grow flex flex-col gap-4">
+            <Skeleton className="h-3/5 w-full"/>
+            <div className="h-2/5 grid grid-cols-4 gap-4">
+                <Skeleton className="h-full w-full"/>
+                <Skeleton className="h-full w-full"/>
+                <Skeleton className="h-full w-full"/>
+                <Skeleton className="h-full w-full"/>
             </div>
         </main>
          <footer className="flex items-center justify-between p-4 bg-card text-card-foreground shadow-md fullscreen:rounded-lg">
@@ -180,93 +146,58 @@ export default function Display() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow flex flex-col md:flex-row gap-4 p-4 fullscreen:p-2">
-        {/* Left Side (Ad Carousel) */}
-        <div className="md:w-3/5 h-full">
-            <Carousel
-                className="w-full h-full rounded-lg overflow-hidden"
-                plugins={[Autoplay({ delay: 5000 })]}
-                setApi={setApi}
-                opts={{ loop: true }}
-            >
-                <CarouselContent className="h-full -ml-0">
-                    {adImages && adImages.length > 0 ? (
-                        adImages.map((ad) => (
-                            <CarouselItem key={ad.id} className="h-full pl-0">
-                                <div className="relative h-full w-full">
-                                    <Image
-                                        src={ad.imageUrl}
-                                        alt={ad.description}
-                                        fill
-                                        className="object-cover"
-                                        unoptimized
-                                    />
-                                </div>
-                            </CarouselItem>
-                        ))
-                    ) : (
-                        <CarouselItem className="h-full flex items-center justify-center bg-muted pl-0">
-                            <p className="text-muted-foreground">Tidak ada iklan untuk ditampilkan.</p>
-                        </CarouselItem>
-                    )}
-                </CarouselContent>
-            </Carousel>
-        </div>
-        
-        {/* Right Side (Queue Info) */}
-        <div className="md:w-2/5 flex flex-col gap-4 h-full">
-            {/* Currently Serving */}
-            <Card className="flex flex-col items-center justify-center text-center bg-primary text-primary-foreground shadow-xl flex-grow">
-                <CardHeader className="w-full pt-6 pb-2">
-                    <CardTitle className="text-2xl md:text-4xl font-semibold tracking-wider">NOMOR ANTRIAN</CardTitle>
-                </CardHeader>
-                <CardContent className="p-6 w-full h-full flex flex-col justify-center items-center">
-                    <p className="text-7xl md:text-9xl font-bold leading-none my-2 md:my-4 animate-pulse">
-                        {state?.serving?.id || '----'}
-                    </p>
-                    <p className="text-2xl md:text-4xl font-semibold">
-                        DI <span className="font-bold">{state?.serving && state?.counters ? (state.counters.find(c => c.id === state.serving.servedByCounter)?.name || state.serving.servedByCounter) : '----'}</span>
-                    </p>
-                </CardContent>
-            </Card>
+      <main className="flex-grow flex flex-col gap-4 p-4 fullscreen:p-2">
+        {/* Currently Serving */}
+        <Card className="flex flex-col items-center justify-center text-center bg-primary text-primary-foreground shadow-xl flex-grow-[3]">
+            <CardHeader className="w-full pt-6 pb-2">
+                <CardTitle className="text-4xl md:text-5xl font-semibold tracking-wider">NOMOR ANTRIAN</CardTitle>
+            </CardHeader>
+            <CardContent className="p-6 w-full h-full flex flex-col justify-center items-center">
+                <p className="text-8xl md:text-9xl lg:text-[12rem] font-bold leading-none my-2 md:my-4 animate-pulse">
+                    {state?.serving?.id || '----'}
+                </p>
+                <p className="text-4xl md:text-5xl lg:text-6xl font-semibold">
+                    DI <span className="font-bold">{state?.serving && state?.counters ? (state.counters.find(c => c.id === state.serving.servedByCounter)?.name || state.serving.servedByCounter) : '----'}</span>
+                </p>
+            </CardContent>
+        </Card>
 
-            {/* Last Served */}
-            <Card className="shadow-lg h-1/2">
-                <CardHeader className='pb-2'>
-                    <CardTitle className="text-xl text-center">Antrian Terakhir</CardTitle>
-                </CardHeader>
-                <CardContent className="p-4 h-full">
-                    <div className="grid grid-cols-2 gap-4 h-[calc(100%-2rem)]">
-                        <AnimatePresence>
-                            {lastServedTickets.map((ticket) => (
-                                <motion.div
-                                    key={ticket.id}
-                                    initial={{ opacity: 0, y: -20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: 20 }}
-                                    transition={{ duration: 0.5 }}
-                                >
-                                    <Card className="shadow-md bg-card h-full">
-                                        <CardContent className="flex flex-col items-center justify-center h-full p-2">
-                                            <p className="text-2xl md:text-4xl font-bold">{ticket.id}</p>
-                                            <p className="text-sm md:text-base text-muted-foreground">di {state.counters.find(c => c.name === ticket.servedByCounter)?.name || ticket.servedByCounter}</p>
-                                        </CardContent>
-                                    </Card>
-                                </motion.div>
-                            ))}
-                        </AnimatePresence>
-                        {Array.from({ length: Math.max(0, 4 - lastServedTickets.length) }).map((_, index) => (
-                            <Card key={`placeholder-${index}`} className="shadow-md bg-muted/50 flex items-center justify-center">
-                                <CardContent className="p-2">
-                                    <p className="text-muted-foreground text-xl md:text-2xl font-semibold">...</p>
-                                </CardContent>
-                            </Card>
+        {/* Last Served */}
+        <Card className="shadow-lg flex-grow-[2]">
+            <CardHeader className='pb-2'>
+                <CardTitle className="text-2xl text-center">Antrian Terakhir</CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 h-full">
+                <div className="grid grid-cols-4 gap-4 h-[calc(100%-2rem)]">
+                    <AnimatePresence>
+                        {lastServedTickets.map((ticket) => (
+                            <motion.div
+                                key={ticket.id}
+                                initial={{ opacity: 0, y: -20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: 20 }}
+                                transition={{ duration: 0.5 }}
+                                className="h-full"
+                            >
+                                <Card className="shadow-md bg-card h-full">
+                                    <CardContent className="flex flex-col items-center justify-center h-full p-2">
+                                        <p className="text-4xl md:text-5xl font-bold">{ticket.id}</p>
+                                        <p className="text-md md:text-lg text-muted-foreground">di {state.counters.find(c => c.id === ticket.servedByCounter)?.name || ticket.servedByCounter}</p>
+                                    </CardContent>
+                                </Card>
+                            </motion.div>
                         ))}
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
-
+                    </AnimatePresence>
+                    {Array.from({ length: Math.max(0, 4 - lastServedTickets.length) }).map((_, index) => (
+                        <Card key={`placeholder-${index}`} className="shadow-md bg-muted/50 flex items-center justify-center">
+                            <CardContent className="p-2">
+                                <p className="text-muted-foreground text-3xl md:text-4xl font-semibold">...</p>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
       </main>
 
       {/* Footer */}
@@ -284,7 +215,5 @@ export default function Display() {
     </div>
   );
 }
-
-    
 
     
