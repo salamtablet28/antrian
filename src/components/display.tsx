@@ -46,7 +46,13 @@ export default function Display() {
       try {
         const savedAdsRaw = localStorage.getItem(ADS_STORAGE_KEY);
         if (savedAdsRaw && savedAdsRaw !== 'undefined' && savedAdsRaw !== 'null') {
-          setAdImages(JSON.parse(savedAdsRaw));
+          const parsedAds = JSON.parse(savedAdsRaw);
+          if (Array.isArray(parsedAds) && parsedAds.length > 0) {
+            setAdImages(parsedAds);
+          } else {
+            const defaultAds = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
+            setAdImages(defaultAds);
+          }
         } else {
           const defaultAds = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
           setAdImages(defaultAds);
@@ -94,7 +100,10 @@ export default function Display() {
   useEffect(() => {
     if (state?.serving?.id && state?.counters) {
         const counterName = state.counters.find(c => c.id === state.counter)?.name || `Loket ${state.counter}`;
-        const textToSpeak = `Nomor antrian, ${state.serving.id.replace(/-/g, ' ')}, di ${counterName}`;
+        const ticketNumberOgan = state.serving.id.replace(/-/g, ' ').split('').join(' ');
+        const counterNameOgan = counterName.toString().replace(/(\d+)/g, ' $1');
+        const textToSpeak = `Nomor antrian, ${state.serving.id.replace(/-/g, ' ')}, di ${counterName}. . . . Nomor antrian, ${ticketNumberOgan}, di ${counterNameOgan}`;
+
         try {
             const utterance = new SpeechSynthesisUtterance(textToSpeak);
             utterance.lang = 'id-ID';
