@@ -4,7 +4,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTicketPrintStore } from '@/hooks/use-ticket-print-store';
-import { useQueueStore } from '@/hooks/use-queue-store';
 
 export function TicketPrintArea() {
     const { ticketToPrint, corporateLogoUrl, sponsorLogoUrl, adImageUrl } = useTicketPrintStore();
