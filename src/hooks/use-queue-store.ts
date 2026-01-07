@@ -46,7 +46,7 @@ export function useQueueStore() {
   const [state, setState] = useState<QueueState | null>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
+  const loadState = () => {
     try {
       const storedState = localStorage.getItem(QUEUE_STORAGE_KEY);
       const storedCounters = localStorage.getItem(COUNTERS_STORAGE_KEY);
@@ -58,14 +58,14 @@ export function useQueueStore() {
         // Ensure counters are up-to-date from their own storage
         if(storedCounters && storedCounters !== 'undefined') {
             try {
-              parsedState.counters = JSON.parse(storedCounters);
+              const counters = JSON.parse(storedCounters);
+              parsedState.counters = counters;
               // check if the currently selected counter still exists
               if (!parsedState.counters.some((c: Counter) => c.id === parsedState.counter)) {
                   parsedState.counter = parsedState.counters[0]?.id || 1;
               }
             } catch (e) {
                 console.error("Failed to parse counters from localStorage in initial load", e);
-                // Keep default counters from getInitialState
             }
         }
         setState(parsedState);
@@ -80,37 +80,25 @@ export function useQueueStore() {
         }
         setState(initialState);
       }
-
-      const handleStorageChange = (e: StorageEvent) => {
-        if (e.key === COUNTERS_STORAGE_KEY && e.newValue && e.newValue !== 'undefined') {
-           setState(prevState => {
-            if (!prevState) return null;
-            try {
-                const newCounters: Counter[] = JSON.parse(e.newValue || '[]');
-                const counterExists = newCounters.some(c => c.id === prevState.counter);
-                return {
-                    ...prevState,
-                    counters: newCounters,
-                    counter: counterExists ? prevState.counter : (newCounters[0]?.id || 1)
-                }
-            } catch (err) {
-                console.error("Failed to parse new counters from storage event", err);
-                return prevState;
-            }
-           });
-        }
-      };
-
-      window.addEventListener('storage', handleStorageChange);
-      return () => {
-        window.removeEventListener('storage', handleStorageChange);
-      };
-
-
     } catch (error) {
       console.error('Could not load state from localStorage', error);
       setState(getInitialState());
     }
+  }
+
+  useEffect(() => {
+    loadState(); // Load initial state
+    
+    const handleStorageChange = (e: StorageEvent) => {
+        if (e.key === QUEUE_STORAGE_KEY || e.key === COUNTERS_STORAGE_KEY) {
+           loadState(); // Reload state from storage
+        }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
 
   const updateState = (newState: QueueState) => {
@@ -120,6 +108,11 @@ export function useQueueStore() {
       const { counters, ...queueData } = newState;
       localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(queueData));
       localStorage.setItem(COUNTERS_STORAGE_KEY, JSON.stringify(counters));
+      // Manually dispatch a storage event for the current window to react immediately
+      window.dispatchEvent(new StorageEvent('storage', {
+          key: QUEUE_STORAGE_KEY,
+          newValue: JSON.stringify(queueData)
+      }));
     } catch (error) {
       console.error('Could not save state to localStorage', error);
     }
