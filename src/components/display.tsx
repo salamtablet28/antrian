@@ -28,7 +28,7 @@ export default function Display() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const mainRef = useRef<HTMLElement | null>(null);
 
-  const [adImages, setAdImages] = useState<Ad[] | null>(null);
+  const [adImages, setAdImages] = useState<Ad[]>([]);
   const [corporateLogo, setCorporateLogo] = useState<string | null>(null);
   const [sponsorLogo, setSponsorLogo] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(false);
@@ -37,11 +37,7 @@ export default function Display() {
     setIsMounted(true);
   }, []);
 
-  useEffect(() => {
-    if (!isMounted) return;
-
-    // Function to load all data from localStorage or fall back to defaults
-    const loadDisplayData = () => {
+  const loadDisplayData = () => {
       // Ads
       try {
         const savedAdsRaw = localStorage.getItem(ADS_STORAGE_KEY);
@@ -50,17 +46,14 @@ export default function Display() {
           if (Array.isArray(parsedAds) && parsedAds.length > 0) {
             setAdImages(parsedAds);
           } else {
-            const defaultAds = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
-            setAdImages(defaultAds);
+            setAdImages(PlaceHolderImages.filter(p => p.id.startsWith('ad-')));
           }
         } else {
-          const defaultAds = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
-          setAdImages(defaultAds);
+          setAdImages(PlaceHolderImages.filter(p => p.id.startsWith('ad-')));
         }
       } catch (e) {
           console.error("Failed to load ads", e);
-          const defaultAds = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
-          setAdImages(defaultAds);
+          setAdImages(PlaceHolderImages.filter(p => p.id.startsWith('ad-')));
       }
       
       // Corporate Logo
@@ -81,6 +74,9 @@ export default function Display() {
         setSponsorLogo(PlaceHolderImages.find(p => p.id === 'unmaha-logo')?.imageUrl || '');
       }
     };
+
+  useEffect(() => {
+    if (!isMounted) return;
     
     loadDisplayData();
 
@@ -133,7 +129,7 @@ export default function Display() {
     }
   };
 
-  if (!isMounted || adImages === null || corporateLogo === null || sponsorLogo === null) {
+  if (!isMounted || corporateLogo === null || sponsorLogo === null) {
       return (
       <div className="flex flex-col h-full bg-background fullscreen:bg-background gap-4 p-4">
         <header className="flex items-center justify-between p-4 bg-card text-card-foreground shadow-md fullscreen:rounded-lg">
@@ -189,19 +185,20 @@ export default function Display() {
             opts={{ loop: true }}
         >
             <CarouselContent className="h-full -ml-0">
-                {adImages.map((ad) => (
-                    <CarouselItem key={ad.id} className="h-full pl-0">
-                        <div className="relative h-full w-full">
-                            <Image
-                                src={ad.imageUrl}
-                                alt={ad.description}
-                                fill
-                                className="object-cover rounded-lg"
-                            />
-                        </div>
-                    </CarouselItem>
-                ))}
-                {adImages.length === 0 && (
+                {adImages && adImages.length > 0 ? (
+                    adImages.map((ad) => (
+                        <CarouselItem key={ad.id} className="h-full pl-0">
+                            <div className="relative h-full w-full">
+                                <Image
+                                    src={ad.imageUrl}
+                                    alt={ad.description}
+                                    fill
+                                    className="object-cover rounded-lg"
+                                />
+                            </div>
+                        </CarouselItem>
+                    ))
+                ) : (
                     <CarouselItem className="h-full flex items-center justify-center bg-muted rounded-lg pl-0">
                         <p className="text-muted-foreground">Tidak ada iklan untuk ditampilkan.</p>
                     </CarouselItem>
