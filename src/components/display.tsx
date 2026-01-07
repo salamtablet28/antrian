@@ -45,7 +45,7 @@ export default function Display() {
       // Ads
       try {
         const savedAdsRaw = localStorage.getItem(ADS_STORAGE_KEY);
-        if (savedAdsRaw && savedAdsRaw !== 'undefined') {
+        if (savedAdsRaw && savedAdsRaw !== 'undefined' && savedAdsRaw !== 'null') {
           setAdImages(JSON.parse(savedAdsRaw));
         } else {
           const defaultAds = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
@@ -251,7 +251,10 @@ export default function Display() {
         <div className="flex items-center gap-4">
            {sponsorLogo && <Image src={sponsorLogo} alt="Sponsor Logo" width={120} height={40} className="object-contain" />}
         </div>
-        <p className="text-lg font-bold">Terima Kasih Atas Kunjungan Anda</p>
+        <div className="text-center">
+            <p className="text-lg font-bold">Terima Kasih Atas Kunjungan Anda</p>
+            <p className="text-xs text-muted-foreground">Kami menggunakan Bahasa Indonesia & Bahasa Daerah Ogan</p>
+        </div>
         <Button onClick={toggleFullScreen} variant="ghost" size="icon" className="print-hide">
             {isFullscreen ? <Minimize /> : <Expand />}
         </Button>
