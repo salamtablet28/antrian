@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useQueueStore } from '@/hooks/use-queue-store';
@@ -217,14 +218,14 @@ export default function Display() {
                 {state?.serving?.id || '----'}
               </p>
               <p className="text-2xl font-semibold">
-                DI <span className="font-bold">{state?.serving ? (state.counters.find(c => c.name === state.serving.servedByCounter)?.name || state.serving.servedByCounter) : '----'}</span>
+                DI <span className="font-bold">{state?.serving && state?.counters ? (state.counters.find(c => c.name === state.serving.servedByCounter)?.name || state.serving.servedByCounter) : '----'}</span>
               </p>
             </CardContent>
           </Card>
 
           {/* Waiting List */}
           <div className="grid grid-cols-2 gap-4 fullscreen:gap-2 h-1/2">
-             {state?.counters.slice(0, 4).map((counter) => {
+             {state?.counters?.slice(0, 4).map((counter) => {
                  const servedTicket = state.served.slice().reverse().find(t => t.servedByCounter === counter.name);
                  return (
                     <Card key={counter.id} className="flex flex-col items-center justify-center text-center shadow-lg">
@@ -252,5 +253,7 @@ export default function Display() {
     </div>
   );
 }
+
+    
 
     
