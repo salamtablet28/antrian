@@ -2,7 +2,7 @@
 'use client';
 
 import { useQueueStore } from '@/hooks/use-queue-store';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Carousel,
   CarouselContent,
@@ -95,9 +95,9 @@ export default function Display() {
 
   useEffect(() => {
     if (state?.serving?.id && state?.counters) {
-        const counterName = state.counters.find(c => c.id === state.serving?.servedByCounter)?.name || state.serving?.servedByCounter || `Loket ${state.counter}`;
+        const counterName = state.counters.find(c => c.id === state.serving?.servedByCounter)?.name || `Loket ${state.serving?.servedByCounter}`;
         const textToSpeak = `Nomor antrian, ${state.serving.id.replace(/-/g, ' ')}, di ${counterName}`;
-
+        
         try {
             const utterance = new SpeechSynthesisUtterance(textToSpeak);
             utterance.lang = 'id-ID';
@@ -106,7 +106,7 @@ export default function Display() {
             console.error("Speech synthesis failed", error);
         }
     }
-  }, [state?.serving?.id, state?.serving?.servedByCounter, state?.counter, state?.counters]);
+  }, [state?.serving?.id, state?.serving?.servedByCounter, state?.counters]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -177,77 +177,78 @@ export default function Display() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow relative p-4 fullscreen:p-2">
-        <Carousel
-            className="absolute inset-0 w-full h-full"
-            plugins={[Autoplay({ delay: 5000 })]}
-            setApi={setApi}
-            opts={{ loop: true }}
-        >
-            <CarouselContent className="h-full -ml-0">
-                {adImages && adImages.length > 0 ? (
-                    adImages.map((ad) => (
-                        <CarouselItem key={ad.id} className="h-full pl-0">
-                            <div className="relative h-full w-full">
-                                <Image
-                                    src={ad.imageUrl}
-                                    alt={ad.description}
-                                    fill
-                                    className="object-cover rounded-lg"
-                                />
-                            </div>
+      <main className="flex-grow flex flex-col md:flex-row gap-4 p-4 fullscreen:p-2">
+        {/* Left Side (Ad Carousel) */}
+        <div className="flex-grow-[3] md:w-3/5 h-full">
+            <Carousel
+                className="w-full h-full"
+                plugins={[Autoplay({ delay: 5000 })]}
+                setApi={setApi}
+                opts={{ loop: true }}
+            >
+                <CarouselContent className="h-full -ml-0">
+                    {adImages && adImages.length > 0 ? (
+                        adImages.map((ad) => (
+                            <CarouselItem key={ad.id} className="h-full pl-0">
+                                <div className="relative h-full w-full">
+                                    <Image
+                                        src={ad.imageUrl}
+                                        alt={ad.description}
+                                        fill
+                                        className="object-cover rounded-lg"
+                                    />
+                                </div>
+                            </CarouselItem>
+                        ))
+                    ) : (
+                        <CarouselItem className="h-full flex items-center justify-center bg-muted rounded-lg pl-0">
+                            <p className="text-muted-foreground">Tidak ada iklan untuk ditampilkan.</p>
                         </CarouselItem>
-                    ))
-                ) : (
-                    <CarouselItem className="h-full flex items-center justify-center bg-muted rounded-lg pl-0">
-                        <p className="text-muted-foreground">Tidak ada iklan untuk ditampilkan.</p>
-                    </CarouselItem>
-                )}
-            </CarouselContent>
-        </Carousel>
+                    )}
+                </CarouselContent>
+            </Carousel>
+        </div>
+        
+        {/* Right Side (Queue Info) */}
+        <div className="flex-grow-[2] md:w-2/5 flex flex-col gap-4 h-full">
+            {/* Currently Serving */}
+            <Card className="flex flex-col items-center justify-center text-center bg-primary text-primary-foreground shadow-xl flex-grow h-1/2">
+                <CardContent className="p-6 w-full h-full flex flex-col justify-center items-center">
+                    <p className="text-2xl md:text-4xl font-semibold tracking-wider">NOMOR ANTRIAN</p>
+                    <p className="text-7xl md:text-9xl font-bold leading-none my-2 md:my-4">
+                        {state?.serving?.id || '----'}
+                    </p>
+                    <p className="text-2xl md:text-4xl font-semibold">
+                        DI <span className="font-bold">{state?.serving && state?.counters ? (state.counters.find(c => c.id === state.serving.servedByCounter)?.name || state.serving.servedByCounter) : '----'}</span>
+                    </p>
+                </CardContent>
+            </Card>
 
-        <div className="absolute bottom-0 left-0 right-0 p-4 fullscreen:p-2">
-            <div className="grid grid-cols-3 gap-4 fullscreen:gap-2">
-                {/* Left Side (Last Served) */}
-                <div className="col-span-1">
-                    <Card className="bg-white/80 dark:bg-black/70 backdrop-blur-sm shadow-xl h-full">
-                        <CardContent className="p-4 h-full">
-                            <h2 className="text-xl font-bold text-center mb-2">Antrian Terakhir</h2>
-                            <div className="grid grid-cols-2 gap-2 h-[calc(100%-2rem)]">
-                                {(state?.served.slice(-4).reverse() || []).map((ticket) => (
-                                <Card key={ticket.id} className="shadow-lg">
-                                    <CardContent className="flex flex-col items-center justify-center h-full p-2">
-                                    <p className="text-xl md:text-3xl font-bold">{ticket.id}</p>
-                                    <p className="text-xs md:text-sm text-muted-foreground">di {ticket.servedByCounter}</p>
-                                    </CardContent>
-                                </Card>
-                                ))}
-                                {Array.from({ length: Math.max(0, 4 - (state?.served.length || 0)) }).map((_, index) => (
-                                <Card key={`placeholder-${index}`} className="shadow-lg bg-muted/50 flex items-center justify-center">
-                                    <CardContent className="p-2">
-                                        <p className="text-muted-foreground text-xs md:text-sm">Menunggu...</p>
-                                    </CardContent>
-                                </Card>
-                                ))}
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
-                {/* Right Side (Currently Serving) */}
-                <div className="col-span-2">
-                    <Card className="flex flex-col items-center justify-center text-center bg-primary/90 dark:bg-primary/80 backdrop-blur-sm text-primary-foreground shadow-2xl h-full">
-                        <CardContent className="p-6">
-                            <p className="text-2xl md:text-4xl font-semibold tracking-wider">NOMOR ANTRIAN</p>
-                            <p className="text-7xl md:text-9xl font-bold leading-none my-2 md:my-4">
-                                {state?.serving?.id || '----'}
-                            </p>
-                            <p className="text-2xl md:text-4xl font-semibold">
-                                DI <span className="font-bold">{state?.serving && state?.counters ? (state.counters.find(c => c.id === state.serving.servedByCounter)?.name || state.serving.servedByCounter) : '----'}</span>
-                            </p>
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
+            {/* Last Served */}
+            <Card className="shadow-lg h-1/2">
+                <CardHeader>
+                    <CardTitle className="text-xl text-center">Antrian Terakhir</CardTitle>
+                </CardHeader>
+                <CardContent className="p-4 h-full">
+                    <div className="grid grid-cols-2 gap-2 h-[calc(100%-2rem)]">
+                        {(state?.served.slice(-4).reverse() || []).map((ticket) => (
+                        <Card key={ticket.id} className="shadow-lg bg-card">
+                            <CardContent className="flex flex-col items-center justify-center h-full p-2">
+                            <p className="text-xl md:text-3xl font-bold">{ticket.id}</p>
+                            <p className="text-xs md:text-sm text-muted-foreground">di {state.counters.find(c => c.name === ticket.servedByCounter)?.name || ticket.servedByCounter}</p>
+                            </CardContent>
+                        </Card>
+                        ))}
+                        {Array.from({ length: Math.max(0, 4 - (state?.served.length || 0)) }).map((_, index) => (
+                        <Card key={`placeholder-${index}`} className="shadow-lg bg-muted/50 flex items-center justify-center">
+                            <CardContent className="p-2">
+                                <p className="text-muted-foreground text-xs md:text-sm">Menunggu...</p>
+                            </CardContent>
+                        </Card>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
         </div>
 
       </main>
@@ -259,6 +260,7 @@ export default function Display() {
         </div>
         <div className="text-center">
             <p className="text-lg font-bold">Terima Kasih Atas Kunjungan Anda</p>
+            <p className="text-xs text-muted-foreground">Bahasa yang digunakan: Bahasa Indonesia</p>
         </div>
         <Button onClick={toggleFullScreen} variant="ghost" size="icon" className="print-hide">
             {isFullscreen ? <Minimize /> : <Expand />}
@@ -267,3 +269,5 @@ export default function Display() {
     </div>
   );
 }
+
+    
