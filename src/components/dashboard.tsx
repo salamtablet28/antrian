@@ -27,6 +27,8 @@ export default function Dashboard() {
   
   const speak = (text: string) => {
     if ('speechSynthesis' in window) {
+      // Ensure no other utterances are in progress
+      window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'id-ID';
       window.speechSynthesis.speak(utterance);
@@ -36,12 +38,8 @@ export default function Dashboard() {
   };
 
   const handleCallNext = async () => {
-    const ticket = await callNext();
-    if (ticket && state) {
-      const counterName = state.counters?.find(c => c.id === state.counter)?.name || state.counter;
-      const textToSpeak = `Nomor antrian, ${ticket.id.replace(/-/g, ' ')}, di ${counterName}`;
-      speak(textToSpeak);
-    }
+    await callNext();
+    // The voice call is now handled by the display page useEffect
   };
 
   const handleRecall = () => {
