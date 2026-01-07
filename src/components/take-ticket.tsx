@@ -23,20 +23,25 @@ import {
 const INSTANCE_NAME_KEY = 'instanceName';
 
 export default function TakeTicket() {
-  const { state, takeTicket } = useQueueStore();
+  const { state } = useQueueStore();
   const [loading, setLoading] = useState(false);
   const [generatedTicket, setGeneratedTicket] = useState<TicketType | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [instanceName, setInstanceName] = useState('QueueCaller');
+  const [instanceName, setInstanceName] = useState<string | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
   
   const { setTicketToPrint, printTicket } = useTicketPrintStore();
 
   useEffect(() => {
-    const savedInstanceName = localStorage.getItem(INSTANCE_NAME_KEY);
-    if (savedInstanceName) {
-      setInstanceName(savedInstanceName);
-    }
+    setIsMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (isMounted) {
+      const savedInstanceName = localStorage.getItem(INSTANCE_NAME_KEY);
+      setInstanceName(savedInstanceName || 'QueueCaller');
+    }
+  }, [isMounted]);
 
   const handleTakeTicket = async () => {
     setLoading(true);
@@ -67,10 +72,11 @@ export default function TakeTicket() {
   }, [isModalOpen]);
 
 
-  if (!state) {
+  if (!isMounted || !state || instanceName === null) {
     return (
-      <div className="flex justify-center items-center h-full">
-        <Skeleton className="w-[480px] h-[400px] rounded-lg" />
+      <div className="flex flex-col items-center justify-center gap-8 pt-10">
+        <Skeleton className="w-full max-w-md h-[240px] rounded-lg" />
+        <Skeleton className="w-full max-w-md h-[160px] rounded-lg" />
       </div>
     );
   }

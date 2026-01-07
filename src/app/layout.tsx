@@ -14,8 +14,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const [instanceName, setInstanceName] = useState('QueueCaller');
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMounted) return;
+
     const updateTitle = () => {
       const savedInstanceName = localStorage.getItem(INSTANCE_NAME_KEY);
       const newName = savedInstanceName || 'QueueCaller';
@@ -25,20 +32,18 @@ export default function RootLayout({
 
     updateTitle();
 
-    window.addEventListener('storage', (e) => {
+    const handleStorageChange = (e: StorageEvent) => {
       if (e.key === INSTANCE_NAME_KEY) {
         updateTitle();
       }
-    });
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
 
     return () => {
-       window.removeEventListener('storage', (e) => {
-        if (e.key === INSTANCE_NAME_KEY) {
-          updateTitle();
-        }
-      });
+       window.removeEventListener('storage', handleStorageChange);
     }
-  }, []);
+  }, [isMounted]);
 
   return (
     <html lang="en" className="h-full">

@@ -21,7 +21,7 @@ export default function Display() {
 
   const [corporateLogo, setCorporateLogo] = useState<string | null>(null);
   const [sponsorLogo, setSponsorLogo] = useState<string | null>(null);
-  const [instanceName, setInstanceName] = useState('QueueCaller');
+  const [instanceName, setInstanceName] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -111,7 +111,7 @@ export default function Display() {
     }
   };
 
-  if (!isMounted || corporateLogo === null || sponsorLogo === null || !state || !state.counters) {
+  if (!isMounted || corporateLogo === null || sponsorLogo === null || instanceName === null || !state || !state.counters) {
       return (
       <div className="flex flex-col h-full bg-background fullscreen:bg-background gap-4 p-4">
         <header className="flex items-center justify-between p-4 bg-card text-card-foreground shadow-md fullscreen:rounded-lg">
