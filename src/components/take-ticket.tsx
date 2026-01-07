@@ -42,10 +42,9 @@ export default function TakeTicket() {
   };
   
   const handlePrint = () => {
-    const printableArea = document.querySelector('.printable-area');
-    if(printableArea) {
-      window.print();
-    }
+    document.body.classList.add('printing-ticket');
+    window.print();
+    document.body.classList.remove('printing-ticket');
   };
 
   if (!state) {

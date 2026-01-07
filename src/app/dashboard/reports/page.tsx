@@ -38,7 +38,9 @@ export default function ReportsPage() {
   const overallAverageDuration = overallTotalServed > 0 ? overallTotalDuration / overallTotalServed : 0;
 
   const handlePrint = () => {
+    document.body.classList.add('printing-report');
     window.print();
+    document.body.classList.remove('printing-report');
   };
 
   return (

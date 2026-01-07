@@ -141,7 +141,7 @@ export default function Display() {
       )}
       
       {/* Left Column */}
-      <div className="w-full md:w-2/3 flex-grow flex flex-col">
+      <div className="w-full md:w-2/3 flex-grow flex flex-col gap-4">
         <Card className="relative flex-grow flex flex-col justify-center items-center bg-card shadow-xl overflow-hidden">
             <CardHeader>
             <CardTitle className="text-4xl md:text-5xl text-muted-foreground font-headline">

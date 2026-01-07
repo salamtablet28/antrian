@@ -10,18 +10,7 @@
 }
 
 @media print {
-  /* Hide everything by default when printing */
-  body > *:not(.printable-area):not(main#printable-report-container) {
-    display: none !important;
-  }
-
-  .print-hide {
-    display: none !important;
-  }
-
-  /* == TICKET PRINTING STYLES == */
-  /* Show only the printable area for tickets */
-  body:has(.printable-area) .printable-area {
+  body.printing-ticket .printable-area {
     display: flex !important;
     position: absolute;
     left: 0;
@@ -31,14 +20,12 @@
     justify-content: center;
     align-items: center;
   }
-  
-  .printable-area * {
-      visibility: visible !important;
-  }
 
-  /* == REPORT PRINTING STYLES == */
-  /* Show only the report content */
-  body:has(#report-content) main#printable-report-container {
+  body.printing-ticket > *:not(.printable-area) {
+    display: none !important;
+  }
+  
+  body.printing-report #printable-report-container {
     display: block !important;
     visibility: visible !important;
     position: absolute;
@@ -48,9 +35,13 @@
     padding: 1rem;
     margin: 0;
   }
-  
-  body:has(#report-content) header {
-      display: none !important;
+
+  body.printing-report > *:not(#printable-report-container) {
+     display: none !important;
+  }
+
+  .print-hide {
+    display: none !important;
   }
 }
 
