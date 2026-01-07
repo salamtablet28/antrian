@@ -1,163 +1,199 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
+import { useQueueStore } from '@/hooks/use-queue-store';
+import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { cn } from '@/lib/utils';
-import { Ticket, LayoutDashboard, LogIn, LogOut, Settings, BarChart3, Image as ImageIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  type CarouselApi,
+} from '@/components/ui/carousel';
+import Autoplay from "embla-carousel-autoplay";
+import { useEffect, useState, useRef } from 'react';
+import Image from 'next/image';
+import { Button } from './ui/button';
+import { Expand, Minimize } from 'lucide-react';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import type { Ad } from '@/lib/types';
 
-const navLinks = [
-  { href: '/', label: 'Get Ticket', icon: Ticket, public: true },
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, public: false },
-  { href: '/dashboard/settings', label: 'Settings', icon: Settings, public: false },
-  { href: '/dashboard/reports', label: 'Reports', icon: BarChart3, public: false },
-  { href: '/dashboard/ads', label: 'Iklan', icon: ImageIcon, public: false },
-];
+const ADS_STORAGE_KEY = 'carouselAds';
+const CORPORATE_LOGO_KEY = 'corporateLogo';
+const SPONSOR_LOGO_KEY = 'sponsorLogo';
 
-export default function Header() {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [user, setUser] = useState<object | null>(null);
-  const [loading, setLoading] = useState(true);
+export default function Display() {
+  const { state } = useQueueStore();
+  const [api, setApi] = useState<CarouselApi>();
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const mainRef = useRef<HTMLElement | null>(null);
+
+  const [adImages, setAdImages] = useState<Ad[]>([]);
+  const [corporateLogo, setCorporateLogo] = useState('');
+  const [sponsorLogo, setSponsorLogo] = useState('');
+
+  useEffect(() => {
+    // Function to load all data from localStorage or fall back to defaults
+    const loadDisplayData = () => {
+      // Ads
+      const savedAdsRaw = localStorage.getItem(ADS_STORAGE_KEY);
+      if (savedAdsRaw) {
+        setAdImages(JSON.parse(savedAdsRaw));
+      } else {
+        const defaultAds = PlaceHolderImages.filter(p => p.id.startsWith('ad-'));
+        setAdImages(defaultAds);
+      }
+      
+      // Corporate Logo
+      const savedCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
+      setCorporateLogo(savedCorporateLogo || PlaceHolderImages.find(p => p.id === 'corporate-logo')?.imageUrl || '');
+
+      // Sponsor Logo
+      const savedSponsorLogo = localStorage.getItem(SPONSOR_LOGO_KEY);
+      setSponsorLogo(savedSponsorLogo || PlaceHolderImages.find(p => p.id === 'unmaha-logo')?.imageUrl || '');
+    };
+    
+    loadDisplayData();
+
+    // Listen for storage changes to update UI in real-time
+    const handleStorageChange = (e: StorageEvent) => {
+        if (e.key === ADS_STORAGE_KEY || e.key === CORPORATE_LOGO_KEY || e.key === SPONSOR_LOGO_KEY) {
+            loadDisplayData();
+        }
+    };
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+        window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (state?.serving?.id) {
+        const counterName = state.counters?.find(c => c.id === state.counter)?.name || `Loket ${state.counter}`;
+        const textToSpeak = `Nomor antrian, ${state.serving.id.replace(/-/g, ' ')}, di ${counterName}`;
+        try {
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = 'id-ID';
+            window.speechSynthesis.speak(utterance);
+        } catch (error) {
+            console.error("Speech synthesis failed", error);
+        }
+    }
+  }, [state?.serving?.id, state?.counter, state?.counters]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
       setIsFullscreen(!!document.fullscreenElement);
     };
-
     document.addEventListener('fullscreenchange', handleFullscreenChange);
-
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-    };
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
 
-  useEffect(() => {
-    setLoading(true);
-    try {
-        const userStr = localStorage.getItem('user');
-        if (userStr) {
-            setUser(JSON.parse(userStr));
-        } else {
-            setUser(null);
-        }
-    } catch (e) {
-        // In case of any error (like SSR), assume no user
-        setUser(null);
-    }
-    setLoading(false);
-  }, [pathname]);
+  const toggleFullScreen = () => {
+    const elem = mainRef.current?.parentElement;
+    if (!elem) return;
 
-  const handleLogout = async () => {
-    localStorage.removeItem('user');
-    setUser(null);
-    router.push('/login');
+    if (!document.fullscreenElement) {
+      elem.requestFullscreen().catch(err => {
+        alert(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+      });
+    } else {
+      document.exitFullscreen();
+    }
   };
-
-   const mainLinks = navLinks.filter(l => l.public);
-   const dashboardLinks = navLinks.filter(l => !l.public && l.href.startsWith('/dashboard'));
-
-
-  if (isFullscreen && pathname === '/display') {
-    return null;
-  }
-
-  const renderLinks = () => {
-    if (pathname.startsWith('/dashboard')) {
-      return dashboardLinks.map((link) => (
-        <Button
-          key={link.href}
-          variant="ghost"
-          asChild
-          className={cn(
-            'text-sm font-medium transition-colors',
-            pathname === link.href
-              ? 'text-primary'
-              : 'text-muted-foreground hover:text-primary'
-          )}
-        >
-          <Link href={link.href}>
-            <link.icon className="mr-2 h-4 w-4" />
-            {link.label}
-          </Link>
-        </Button>
-      ));
-    }
-    return mainLinks.map((link) => (
-        <Button
-          key={link.href}
-          variant="ghost"
-          asChild
-          className={cn(
-            'text-sm font-medium transition-colors',
-            pathname === link.href
-              ? 'text-primary'
-              : 'text-muted-foreground hover:text-primary'
-          )}
-        >
-          <Link href={link.href}>
-            <link.icon className="mr-2 h-4 w-4" />
-            {link.label}
-          </Link>
-        </Button>
-      ));
-  }
 
 
   return (
-    <div className="fullscreen:hidden">
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center">
-          <Link href="/" className="mr-6 flex items-center space-x-2">
-            <Ticket className="h-6 w-6 text-primary" />
-            <span className="font-bold font-headline text-lg">QueueCaller</span>
-          </Link>
-          <nav className="flex items-center space-x-2 lg:space-x-4 flex-grow">
-            {user && renderLinks()}
-            {!user && mainLinks.map(link => (
-                 <Button
-                    key={link.href}
-                    variant="ghost"
-                    asChild
-                    className={cn(
-                        'text-sm font-medium transition-colors',
-                        pathname === link.href
-                        ? 'text-primary'
-                        : 'text-muted-foreground hover:text-primary'
-                    )}
-                    >
-                    <Link href={link.href}>
-                        <link.icon className="mr-2 h-4 w-4" />
-                        {link.label}
-                    </Link>
-                </Button>
-            ))}
-          </nav>
-           <div className="flex items-center gap-2">
-            {!loading && (
-              user ? (
-                <Button variant="outline" onClick={handleLogout}>
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Logout
-                </Button>
-              ) : (
-                 pathname !== '/login' && (
-                    <Button asChild>
-                      <Link href="/login">
-                        <LogIn className="mr-2 h-4 w-4" />
-                        Login
-                      </Link>
-                    </Button>
-                  )
-              )
-            )}
-          </div>
+    <div ref={mainRef as React.RefObject<HTMLDivElement>} className="flex flex-col h-full bg-background fullscreen:bg-background">
+      {/* Header */}
+      <header className="flex items-center justify-between p-4 bg-card text-card-foreground shadow-md fullscreen:rounded-lg fullscreen:m-2">
+        <div className="flex items-center gap-4">
+            {corporateLogo && <Image src={corporateLogo} alt="Corporate Logo" width={150} height={40} className="object-contain" />}
+        </div>
+        <div className="text-right">
+          <h1 className="text-xl font-bold">Antrian Pelayanan</h1>
+          <p className="text-sm text-muted-foreground">{new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
         </div>
       </header>
-      <Separator />
+
+      {/* Main Content */}
+      <main className="flex-grow flex flex-col md:flex-row gap-4 p-4 fullscreen:p-2 fullscreen:gap-2">
+        {/* Left Side (Video/Carousel) */}
+        <div className="flex-1 md:w-3/5">
+          <Card className="h-full shadow-lg">
+            <CardContent className="p-0 h-full">
+              <Carousel 
+                className="w-full h-full" 
+                plugins={[Autoplay({ delay: 5000 })]} 
+                setApi={setApi}
+                opts={{ loop: true }}
+              >
+                <CarouselContent className="h-full">
+                  {adImages.map((ad) => (
+                    <CarouselItem key={ad.id} className="h-full">
+                      <div className="relative h-full w-full">
+                        <Image
+                          src={ad.imageUrl}
+                          alt={ad.description}
+                          fill
+                          className="object-cover rounded-lg"
+                        />
+                      </div>
+                    </CarouselItem>
+                  ))}
+                  { adImages.length === 0 && (
+                    <CarouselItem className="h-full flex items-center justify-center bg-muted rounded-lg">
+                        <p className="text-muted-foreground">Tidak ada iklan untuk ditampilkan.</p>
+                    </CarouselItem>
+                  )}
+                </CarouselContent>
+              </Carousel>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Right Side (Queue Info) */}
+        <div className="flex-1 md:w-2/5 flex flex-col gap-4 fullscreen:gap-2">
+          {/* Currently Serving */}
+          <Card className="flex-grow flex flex-col items-center justify-center text-center bg-primary text-primary-foreground shadow-xl">
+            <CardContent className="p-6">
+              <p className="text-2xl font-semibold tracking-wider">NOMOR ANTRIAN</p>
+              <p className="text-9xl font-bold leading-none my-4">
+                {state?.serving?.id || '----'}
+              </p>
+              <p className="text-2xl font-semibold">
+                DI <span className="font-bold">{state?.serving?.servedByCounter || '----'}</span>
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* Waiting List */}
+          <div className="grid grid-cols-2 gap-4 fullscreen:gap-2 h-1/2">
+             {state?.counters.slice(0, 4).map((counter) => {
+                 const servedTicket = state.served.slice().reverse().find(t => t.servedByCounter === counter.name);
+                 return (
+                    <Card key={counter.id} className="flex flex-col items-center justify-center text-center shadow-lg">
+                        <CardContent className="p-4">
+                        <p className="text-5xl font-bold text-muted-foreground">{servedTicket?.id || '...'}</p>
+                        <p className="font-bold mt-2">{counter.name}</p>
+                        </CardContent>
+                    </Card>
+                 )
+             })}
+          </div>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="flex items-center justify-between p-4 bg-card text-card-foreground shadow-md fullscreen:m-2 fullscreen:rounded-lg">
+        <div className="flex items-center gap-4">
+           {sponsorLogo && <Image src={sponsorLogo} alt="Sponsor Logo" width={120} height={40} className="object-contain" />}
+        </div>
+        <p className="text-lg font-bold">Terima Kasih Atas Kunjungan Anda</p>
+        <Button onClick={toggleFullScreen} variant="ghost" size="icon" className="print-hide">
+            {isFullscreen ? <Minimize /> : <Expand />}
+        </Button>
+      </footer>
     </div>
   );
 }
