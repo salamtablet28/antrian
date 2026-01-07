@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/layout/header';
+import { TicketPrintArea } from '@/components/ticket-print-area';
 
 export const metadata: Metadata = {
   title: 'QueueCaller',
@@ -25,6 +26,9 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased min-h-screen flex flex-col fullscreen:bg-background h-full">
+        {/* The printable area for the ticket is moved here, outside the main content flow */}
+        <TicketPrintArea />
+        
         <Header />
         <main id="printable-report-container" className="flex-grow container mx-auto p-4 md:p-8 fullscreen:p-0 fullscreen:max-w-full fullscreen:mx-0 flex flex-col">
           {children}

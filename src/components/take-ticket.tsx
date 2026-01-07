@@ -1,36 +1,21 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useQueueStore } from '@/hooks/use-queue-store';
 import { Ticket, Printer, ChevronsRight } from 'lucide-react';
 import type { Ticket as TicketType } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
-import Image from 'next/image';
-import Link from 'next/link';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
-
-const CORPORATE_LOGO_KEY = 'corporateLogo';
-const SPONSOR_LOGO_KEY = 'sponsorLogo';
-
+import { useTicketPrintStore } from '@/hooks/use-ticket-print-store';
 
 export default function TakeTicket() {
   const { state, takeTicket } = useQueueStore();
-  const [generatedTicket, setGeneratedTicket] = useState<TicketType | null>(null);
   const [loading, setLoading] = useState(false);
-
-  const [corporateLogoUrl, setCorporateLogoUrl] = useState('');
-  const [sponsorLogoUrl, setSponsorLogoUrl] = useState('');
-
-  useEffect(() => {
-    // Also load logos for the printable ticket
-    const savedCorporateLogo = localStorage.getItem(CORPORATE_LOGO_KEY);
-    const savedSponsorLogo = localStorage.getItem(SPONSOR_LOGO_KEY);
-    setCorporateLogoUrl(savedCorporateLogo || PlaceHolderImages.find(p => p.id === 'corporate-logo')?.imageUrl || '');
-    setSponsorLogoUrl(savedSponsorLogo || PlaceHolderImages.find(p => p.id === 'unmaha-logo')?.imageUrl || '');
-  }, [generatedTicket]);
+  
+  // Use the dedicated printing store
+  const { generatedTicket, setGeneratedTicket, printTicket } = useTicketPrintStore();
 
   const handleTakeTicket = async () => {
     setLoading(true);
@@ -39,12 +24,6 @@ export default function TakeTicket() {
       setGeneratedTicket(newTicket);
     }
     setLoading(false);
-  };
-  
-  const handlePrint = () => {
-    document.body.classList.add('printing-ticket');
-    window.print();
-    document.body.classList.remove('printing-ticket');
   };
 
   if (!state) {
@@ -57,63 +36,6 @@ export default function TakeTicket() {
 
   return (
     <div className="flex flex-col items-center justify-center gap-8 pt-10">
-      {/* This is the printable area */}
-      {generatedTicket && (
-        <div className="printable-area">
-            <div 
-              className="w-[320px] h-[520px] border-2 border-dashed p-6 bg-white text-black flex flex-col items-center text-center"
-              style={{
-                borderColor: 'hsl(var(--foreground))',
-                color: 'hsl(var(--foreground))'
-              }}
-            >
-                <div className="flex-shrink-0">
-                  {corporateLogoUrl && (
-                      <Image 
-                          src={corporateLogoUrl} 
-                          alt="Corporate Logo" 
-                          width={100} 
-                          height={100} 
-                          className="object-contain"
-                          unoptimized
-                      />
-                  )}
-                </div>
-                
-                <div className="flex flex-col items-center justify-center flex-grow gap-2">
-                    <p className="text-lg">Nomor Antrian Anda</p>
-                    <p 
-                      className="text-8xl font-bold tracking-wider"
-                    >
-                      {generatedTicket.id}
-                    </p>
-                    <p className="text-base">Harap tunggu nomor Anda dipanggil.</p>
-                </div>
-
-                <div className="flex flex-col items-center gap-2 flex-shrink-0">
-                    <p className="text-xs font-semibold">Supported by:</p>
-                    {sponsorLogoUrl && (
-                        <Image 
-                            src={sponsorLogoUrl} 
-                            alt="Sponsor Logo" 
-                            width={120} 
-                            height={40} 
-                            className="object-contain"
-                            unoptimized
-                        />
-                    )}
-                    <p className='font-bold' style={{ color: 'hsl(var(--destructive))' }}>
-                        Universitas Mahakarya Asia
-                    </p>
-                    <Link href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold" style={{ color: 'hsl(var(--destructive))' }}>
-                        www.unmaha.ac.id
-                    </Link>
-                     <p className="text-xs pt-2">{new Date(generatedTicket.timestamp).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'medium' })}</p>
-                </div>
-            </div>
-        </div>
-      )}
-
       <Card className="w-full max-w-md text-center shadow-lg print-hide">
         <CardHeader>
           <CardTitle className="text-3xl font-headline">Selamat Datang di QueueCaller</CardTitle>
@@ -135,7 +57,7 @@ export default function TakeTicket() {
           <CardFooter className="flex-col gap-4">
             <p className="text-muted-foreground">Tiket Anda adalah:</p>
             <div className="text-6xl font-bold text-primary">{generatedTicket.id}</div>
-            <Button variant="outline" onClick={handlePrint}>
+            <Button variant="outline" onClick={printTicket}>
                 <Printer className="mr-2 h-4 w-4" />
                 Cetak Tiket
             </Button>
