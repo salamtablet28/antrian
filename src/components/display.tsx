@@ -83,6 +83,8 @@ export default function Display() {
         try {
             const utterance = new SpeechSynthesisUtterance(textToSpeak);
             utterance.lang = 'id-ID';
+            // Cancel any previous speech to avoid overlap
+            window.speechSynthesis.cancel();
             window.speechSynthesis.speak(utterance);
         } catch (error) {
             console.error("Speech synthesis failed", error);
@@ -110,10 +112,10 @@ export default function Display() {
       document.exitFullscreen();
     }
   };
-
-  if (!isMounted || corporateLogo === null || sponsorLogo === null || instanceName === null || !state || !state.counters) {
+  
+    if (!isMounted || corporateLogo === null || sponsorLogo === null || instanceName === null || !state || !state.counters) {
       return (
-      <div className="flex flex-col h-full bg-background fullscreen:bg-background gap-4 p-4">
+      <div className="flex flex-col h-full bg-background fullscreen:bg-background gap-4 fullscreen:p-0">
         <header className="flex items-center justify-between p-4 bg-card text-card-foreground shadow-md fullscreen:rounded-lg">
           <Skeleton className="h-10 w-36" />
           <div className="text-right">
@@ -121,7 +123,7 @@ export default function Display() {
              <Skeleton className="h-4 w-40 mt-2" />
           </div>
         </header>
-        <main className="flex-grow flex flex-col gap-4">
+        <main className="flex-grow flex flex-col gap-4 p-4 fullscreen:p-0">
             <Skeleton className="h-full w-full"/>
         </main>
          <footer className="flex items-center justify-between p-4 bg-card text-card-foreground shadow-md fullscreen:rounded-lg">
@@ -132,7 +134,6 @@ export default function Display() {
       </div>
     );
   }
-
 
   return (
     <div ref={mainRef as React.RefObject<HTMLDivElement>} className="flex flex-col h-full bg-background fullscreen:bg-background fullscreen:p-0">
@@ -149,14 +150,14 @@ export default function Display() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow flex flex-col gap-4 p-4 fullscreen:p-2 fullscreen:overflow-hidden">
+      <main className="flex-grow flex flex-col p-4 fullscreen:p-2 fullscreen:overflow-hidden">
         {/* Currently Serving */}
         <Card className="flex flex-col items-center justify-center text-center bg-primary text-primary-foreground shadow-xl flex-grow">
             <CardHeader className="w-full pt-6 pb-2">
                 <CardTitle className="text-4xl md:text-5xl font-semibold tracking-wider">NOMOR ANTRIAN</CardTitle>
             </CardHeader>
             <CardContent className="p-6 w-full h-full flex flex-col justify-center items-center">
-                <p className="text-8xl md:text-9xl lg:text-[12rem] font-bold leading-none my-2 md:my-4 animate-pulse">
+                <p className="text-8xl md:text-9xl lg:text-[12rem] font-bold leading-none my-2 md:my-4">
                     {state?.serving?.id || '----'}
                 </p>
                 <p className="text-4xl md:text-5xl lg:text-6xl font-semibold">
@@ -181,3 +182,5 @@ export default function Display() {
     </div>
   );
 }
+
+    

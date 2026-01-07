@@ -16,9 +16,8 @@ import {
   AlertDialogTitle,
   AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogAction,
-  AlertDialogCancel,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import { takeTicket } from '@/lib/queue-actions';
 
 const INSTANCE_NAME_KEY = 'instanceName';
 
@@ -45,7 +44,7 @@ export default function TakeTicket() {
 
   const handleTakeTicket = async () => {
     setLoading(true);
-    const newTicket = await takeTicket();
+    const newTicket = takeTicket();
     if (newTicket) {
       setGeneratedTicket(newTicket);
       setTicketToPrint(newTicket);
@@ -152,3 +151,5 @@ export default function TakeTicket() {
     </>
   );
 }
+
+    
