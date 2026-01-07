@@ -20,13 +20,23 @@ import {
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog"
 
+const INSTANCE_NAME_KEY = 'instanceName';
+
 export default function TakeTicket() {
   const { state, takeTicket } = useQueueStore();
   const [loading, setLoading] = useState(false);
   const [generatedTicket, setGeneratedTicket] = useState<TicketType | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [instanceName, setInstanceName] = useState('QueueCaller');
   
   const { setTicketToPrint, printTicket } = useTicketPrintStore();
+
+  useEffect(() => {
+    const savedInstanceName = localStorage.getItem(INSTANCE_NAME_KEY);
+    if (savedInstanceName) {
+      setInstanceName(savedInstanceName);
+    }
+  }, []);
 
   const handleTakeTicket = async () => {
     setLoading(true);
@@ -70,7 +80,7 @@ export default function TakeTicket() {
     <div className="flex flex-col items-center justify-center gap-8 pt-10">
       <Card className="w-full max-w-md text-center shadow-lg">
         <CardHeader>
-          <CardTitle className="text-3xl font-headline">Selamat Datang di QueueCaller</CardTitle>
+          <CardTitle className="text-3xl font-headline">Selamat Datang di {instanceName}</CardTitle>
           <CardDescription>Tekan tombol di bawah untuk mendapatkan nomor antrian Anda.</CardDescription>
         </CardHeader>
         <CardContent>
