@@ -6,14 +6,15 @@
 @media print {
   /* Hide everything on the page by default when printing */
   body.printing-ticket > * {
+    visibility: hidden !important;
     display: none !important;
   }
 
   /* Only display the printable area and its children */
   body.printing-ticket .printable-area,
   body.printing-ticket .printable-area * {
-    display: block !important;
     visibility: visible !important;
+    display: block !important;
   }
 
   /* Make the printable area cover the whole screen for printing */
