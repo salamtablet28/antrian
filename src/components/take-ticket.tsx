@@ -60,25 +60,38 @@ export default function TakeTicket() {
       {/* This is the printable area */}
       {generatedTicket && (
         <div className="printable-area">
-            <div className="w-[320px] h-[520px] border-2 border-dashed border-black p-6 bg-white text-black flex flex-col items-center text-center justify-between">
-                {corporateLogoUrl && (
-                    <Image 
-                        src={corporateLogoUrl} 
-                        alt="Corporate Logo" 
-                        width={100} 
-                        height={100} 
-                        className="object-contain"
-                    />
-                )}
+            <div 
+              className="w-[320px] h-[520px] border-2 border-dashed p-6 bg-white text-black flex flex-col items-center text-center"
+              style={{
+                borderColor: 'hsl(var(--foreground))',
+                color: 'hsl(var(--foreground))'
+              }}
+            >
+                <div className="flex-shrink-0">
+                  {corporateLogoUrl && (
+                      <Image 
+                          src={corporateLogoUrl} 
+                          alt="Corporate Logo" 
+                          width={100} 
+                          height={100} 
+                          className="object-contain"
+                          unoptimized
+                      />
+                  )}
+                </div>
                 
-                <div className="flex flex-col gap-2">
-                    <p className="text-lg" style={{color: 'hsl(210 29% 24%)'}}>Nomor Antrian Anda</p>
-                    <p className="text-8xl font-bold tracking-wider" style={{color: 'hsl(210 29% 24%)'}}>{generatedTicket.id}</p>
-                    <p className="text-base" style={{color: 'hsl(210 29% 24%)'}}>Harap tunggu nomor Anda dipanggil.</p>
+                <div className="flex flex-col items-center justify-center flex-grow gap-2">
+                    <p className="text-lg">Nomor Antrian Anda</p>
+                    <p 
+                      className="text-8xl font-bold tracking-wider"
+                    >
+                      {generatedTicket.id}
+                    </p>
+                    <p className="text-base">Harap tunggu nomor Anda dipanggil.</p>
                 </div>
 
-                <div className="flex flex-col items-center gap-2">
-                    <p className="text-xs font-semibold" style={{color: 'hsl(210 29% 24%)'}}>Supported by:</p>
+                <div className="flex flex-col items-center gap-2 flex-shrink-0">
+                    <p className="text-xs font-semibold">Supported by:</p>
                     {sponsorLogoUrl && (
                         <Image 
                             src={sponsorLogoUrl} 
@@ -86,15 +99,16 @@ export default function TakeTicket() {
                             width={120} 
                             height={40} 
                             className="object-contain"
+                            unoptimized
                         />
                     )}
                     <p className='font-bold' style={{ color: 'hsl(var(--destructive))' }}>
                         Universitas Mahakarya Asia
                     </p>
-                    <Link href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold hover:underline" style={{ color: 'hsl(var(--destructive))' }}>
+                    <Link href="https://www.unmaha.ac.id" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold" style={{ color: 'hsl(var(--destructive))' }}>
                         www.unmaha.ac.id
                     </Link>
-                     <p className="text-xs pt-2" style={{color: 'hsl(210 29% 24%)'}}>{new Date(generatedTicket.timestamp).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'medium' })}</p>
+                     <p className="text-xs pt-2">{new Date(generatedTicket.timestamp).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'medium' })}</p>
                 </div>
             </div>
         </div>
